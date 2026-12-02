@@ -38,6 +38,10 @@ import {
   LATIN_VOCAB_L16_CARD_IDS,
 } from "./latinVocabL16Content.js";
 import {
+  LATIN_VOCAB_KA2_BOOK_ID,
+  LATIN_VOCAB_KA2_CARD_IDS,
+} from "./latinVocabKa2Content.js";
+import {
   ABSOLUTISMUS_BOOK_ID,
   ABSOLUTISMUS_CARD_IDS,
 } from "./absolutismusContent.js";
@@ -214,6 +218,20 @@ export const publicBooks = [
       "8학년 라틴어 Lektion 16 단어 39장 (Wiederholung + Lektionstext + Vokabular 16). 앞면: 라틴어, 뒷면: 변형·독일어 뜻.",
     coverColor: "book-cover-a",
     cardIds: LATIN_VOCAB_L16_CARD_IDS,
+    owner: "amin",
+    grade: 8,
+    subjectKey: "latein",
+    subjectLabel: "라틴어",
+  },
+  {
+    id: LATIN_VOCAB_KA2_BOOK_ID,
+    templateType: "flashcard",
+    title: "Latein · 2. KA",
+    subtitle: "zusätzlich zu L. 22 · Latein → Deutsch",
+    description:
+      "8학년 라틴어 2. KA 단어 62장 (Vokabelliste zusätzlich zu L. 22). 앞면: 라틴어, 뒷면: 변형·독일어 뜻.",
+    coverColor: "book-cover-e",
+    cardIds: LATIN_VOCAB_KA2_CARD_IDS,
     owner: "amin",
     grade: 8,
     subjectKey: "latein",

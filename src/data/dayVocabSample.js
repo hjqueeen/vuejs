@@ -4986,6 +4986,77 @@ const day07Pairs = [
   }),
 ];
 
+const DAY8 = 8;
+const DATE8 = "2026-11-27";
+
+/** DAY 08 */
+const day08Pairs = [
+  makePair({
+    day: DAY8,
+    slot: 0,
+    pos: "동/구",
+    de: {
+      headword: "jucken (fig.) / Das juckt mich nicht",
+      meaning:
+        "(비유) 신경 쓰다 / 관심 있다 — 보통 부정·수사 의문: 신경 안 쓰다, 관심 없다",
+      synonyms: ["interessieren", "kümmern", "egal sein"],
+      examples: [
+        {
+          de: "Das juckt mich nicht.",
+          ko: "그건 나 신경 안 써. / 난 그거 관심 없어.",
+        },
+        {
+          de: "Das juckt ihn nicht.",
+          ko: "그 사람은 그거 신경 안 써.",
+        },
+        {
+          de: "Wen juckt's?",
+          ko: "누가 신경 쓰는데? / 그게 뭐가 중요해?",
+        },
+        {
+          de: "Ihn juckt's eh nicht. / Ihn juckt's ja eigentlich eh nicht.",
+          ko: "걔는 어차피 신경 안 써. / 걔는 사실 어차피 신경 안 써.",
+        },
+      ],
+      derivatives: [
+        {
+          word: "es juckt jemanden (nicht)",
+          pos: "구",
+          meaning: "누가 (~에) 신경 쓰다(안 쓰다)",
+        },
+        {
+          word: "eh / eigentlich eh",
+          pos: "부",
+          meaning: "어차피 / 사실 어차피",
+        },
+      ],
+    },
+    en: {
+      headword: "not care / couldn't care less (fig. jucken)",
+      meaning: ["jucken (fig.)", "Das juckt mich nicht"],
+      synonyms: ["not bother", "not interest"],
+      examples: [
+        {
+          en: "I don't care about that. / That doesn't bother me.",
+          de: "Das juckt mich nicht.",
+        },
+        {
+          en: "He doesn't care about that.",
+          de: "Das juckt ihn nicht.",
+        },
+        {
+          en: "Who cares? / Why does that matter?",
+          de: "Wen juckt's?",
+        },
+        {
+          en: "He doesn't care anyway. / He basically doesn't care anyway.",
+          de: "Ihn juckt's eh nicht. / Ihn juckt's ja eigentlich eh nicht.",
+        },
+      ],
+    },
+  }),
+];
+
 /** 새 날짜 추가: 이 배열에 { day, date, pairs } 만 push */
 const dayVocabDaySources = [
   { day: DAY, date: DATE, pairs: day01Pairs },
@@ -4995,6 +5066,7 @@ const dayVocabDaySources = [
   { day: DAY5, date: DATE5, pairs: day05Pairs },
   { day: DAY6, date: DATE6, pairs: day06Pairs },
   { day: DAY7, date: DATE7, pairs: day07Pairs },
+  { day: DAY8, date: DATE8, pairs: day08Pairs },
 ];
 
 /** 날짜순 DAY 목록 (번호 0001… 전역 연속) */
@@ -5007,6 +5079,7 @@ export const dayVocabDay04 = dayVocabDays[3];
 export const dayVocabDay05 = dayVocabDays[4];
 export const dayVocabDay06 = dayVocabDays[5];
 export const dayVocabDay07 = dayVocabDays[6];
+export const dayVocabDay08 = dayVocabDays[7];
 
 /** 하위 호환 · 미리보기용 스냅샷 */
 export const dayVocabSampleDay = dayVocabDay01.forMode("de-ko");

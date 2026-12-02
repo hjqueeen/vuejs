@@ -51,6 +51,12 @@ import {
   getLatinVocabL16CardById,
 } from "./latinVocabL16Content.js";
 import {
+  LATIN_VOCAB_KA2_BOOK_ID,
+  latinVocabKa2Sections,
+  orderedLatinVocabKa2Cards,
+  getLatinVocabKa2CardById,
+} from "./latinVocabKa2Content.js";
+import {
   ABSOLUTISMUS_BOOK_ID,
   absolutismusSections,
   orderedAbsolutismusCards,
@@ -176,6 +182,14 @@ export const flashcardBooks = {
     cards: orderedLatinVocabL16Cards,
     sections: latinVocabL16Sections,
     getCardById: getLatinVocabL16CardById,
+    labels: { front: "Latein", back: "Form · Deutsch" },
+    hint: "라틴어 단어를 보고 변형(활용·품사)과 독일어 뜻을 떠올린 뒤, 카드를 뒤집어 확인하세요.",
+    showKoOnBack: false,
+  },
+  [LATIN_VOCAB_KA2_BOOK_ID]: {
+    cards: orderedLatinVocabKa2Cards,
+    sections: latinVocabKa2Sections,
+    getCardById: getLatinVocabKa2CardById,
     labels: { front: "Latein", back: "Form · Deutsch" },
     hint: "라틴어 단어를 보고 변형(활용·품사)과 독일어 뜻을 떠올린 뒤, 카드를 뒤집어 확인하세요.",
     showKoOnBack: false,

@@ -2,6 +2,7 @@ import { LATIN_VOCAB_BOOK_ID } from "./latinVocabContent.js";
 import { LATIN_VOCAB_L14_BOOK_ID } from "./latinVocabL14Content.js";
 import { LATIN_VOCAB_L15_BOOK_ID } from "./latinVocabL15Content.js";
 import { LATIN_VOCAB_L16_BOOK_ID } from "./latinVocabL16Content.js";
+import { LATIN_VOCAB_KA2_BOOK_ID } from "./latinVocabKa2Content.js";
 import { ABSOLUTISMUS_BOOK_ID } from "./absolutismusContent.js";
 import { SPANISH_LLUVIAS_BOOK_ID } from "./spanishLluviasContent.js";
 import { PHYSIK_MAGNETISMUS_BOOK_ID } from "./physikMagnetismusContent.js";
@@ -48,6 +49,12 @@ export const BOOK_CATALOG_META = {
     subjectLabel: "라틴어",
   },
   [LATIN_VOCAB_L16_BOOK_ID]: {
+    owner: BOOK_OWNERS.AMIN,
+    grade: 8,
+    subjectKey: "latein",
+    subjectLabel: "라틴어",
+  },
+  [LATIN_VOCAB_KA2_BOOK_ID]: {
     owner: BOOK_OWNERS.AMIN,
     grade: 8,
     subjectKey: "latein",
