@@ -96,6 +96,7 @@
           :words="displayWords"
           :study-mode="studyMode"
           :filter-checked-only="listFilter === 'review'"
+          :storage-key="storage.practice"
         />
       </template>
       <p v-else class="day-shell__empty">이 언어에 등록된 DAY가 없습니다.</p>
@@ -110,20 +111,24 @@ import DayVocabPractice from "@/components/vocab-day/DayVocabPractice.vue";
 import {
   STUDY_MODES,
   getStudyMode,
-  listDaysForMode,
-  findDayByDate,
-} from "@/data/dayVocabSample.js";
+  DAY_VOCAB_BOOK_ID,
+  getDayVocabBook,
+} from "@/data/dayVocabRegistry.js";
 
-const STORAGE_MODE = "day-vocab-study-mode";
-const STORAGE_DATE = "day-vocab-active-date";
-const STORAGE_VIEW = "day-vocab-view-mode";
-const STORAGE_FILTER = "day-vocab-list-filter";
-/** { [wordId]: [boolean, boolean] } — 공부 체크 */
-const STORAGE_CHECKS = "day-vocab-checks";
-/** { [wordId]: boolean } — 다시 보고 싶은 단어 */
-const STORAGE_REVIEW = "day-vocab-review";
-/** { [wordId]: boolean } — 숨긴 단어 */
-const STORAGE_HIDDEN = "day-vocab-hidden";
+function storageKeys(bookId) {
+  const id = bookId || DAY_VOCAB_BOOK_ID;
+  const legacy = id === DAY_VOCAB_BOOK_ID;
+  return {
+    mode: legacy ? "day-vocab-study-mode" : `day-vocab:${id}:study-mode`,
+    date: legacy ? "day-vocab-active-date" : `day-vocab:${id}:active-date`,
+    view: legacy ? "day-vocab-view-mode" : `day-vocab:${id}:view-mode`,
+    filter: legacy ? "day-vocab-list-filter" : `day-vocab:${id}:list-filter`,
+    checks: legacy ? "day-vocab-checks" : `day-vocab:${id}:checks`,
+    review: legacy ? "day-vocab-review" : `day-vocab:${id}:review`,
+    hidden: legacy ? "day-vocab-hidden" : `day-vocab:${id}:hidden`,
+    practice: legacy ? "day-vocab-practice" : `day-vocab:${id}:practice`,
+  };
+}
 
 function cloneDay(day) {
   return day ? JSON.parse(JSON.stringify(day)) : null;
@@ -172,19 +177,27 @@ function isHidden(word) {
 export default {
   name: "DayVocabPreviewView",
   components: { DayVocabBody, DayVocabNav, DayVocabPractice },
+  props: {
+    bookId: {
+      type: String,
+      default: DAY_VOCAB_BOOK_ID,
+    },
+  },
   data() {
-    const savedMode = localStorage.getItem(STORAGE_MODE);
+    const keys = storageKeys(this.bookId);
+    const book = getDayVocabBook(this.bookId);
+    const savedMode = localStorage.getItem(keys.mode);
     const studyMode =
       STUDY_MODES.some((m) => m.id === savedMode) ? savedMode : "de-ko";
-    const days = listDaysForMode(studyMode);
-    const savedDate = localStorage.getItem(STORAGE_DATE);
+    const days = book.listDaysForMode(studyMode);
+    const savedDate = localStorage.getItem(keys.date);
     const activeDate =
       (savedDate && days.some((d) => d.date === savedDate) && savedDate) ||
       days[0]?.date ||
       "";
-    const savedView = localStorage.getItem(STORAGE_VIEW);
+    const savedView = localStorage.getItem(keys.view);
     const viewMode = savedView === "practice" ? "practice" : "study";
-    const savedFilter = localStorage.getItem(STORAGE_FILTER);
+    const savedFilter = localStorage.getItem(keys.filter);
     const listFilter =
       savedFilter === "review" || savedFilter === "checked"
         ? "review"
@@ -200,14 +213,20 @@ export default {
       listFilter,
       /** mode → date → mutable day clone */
       dayCache: {},
-      checksMap: loadJsonObject(STORAGE_CHECKS),
-      reviewMap: loadJsonObject(STORAGE_REVIEW),
-      hiddenMap: loadJsonObject(STORAGE_HIDDEN),
+      checksMap: loadJsonObject(keys.checks),
+      reviewMap: loadJsonObject(keys.review),
+      hiddenMap: loadJsonObject(keys.hidden),
     };
   },
   computed: {
+    storage() {
+      return storageKeys(this.bookId);
+    },
+    vocabBook() {
+      return getDayVocabBook(this.bookId);
+    },
     navDays() {
-      return listDaysForMode(this.studyMode).map((d) => {
+      return this.vocabBook.listDaysForMode(this.studyMode).map((d) => {
         const words = this.getCachedDay(d.date)?.words || d.words;
         return {
           day: d.day,
@@ -248,39 +267,48 @@ export default {
   },
   watch: {
     studyMode(mode) {
-      localStorage.setItem(STORAGE_MODE, mode);
+      localStorage.setItem(this.storage.mode, mode);
     },
     activeDate(date) {
-      if (date) localStorage.setItem(STORAGE_DATE, date);
+      if (date) localStorage.setItem(this.storage.date, date);
     },
     viewMode(mode) {
-      localStorage.setItem(STORAGE_VIEW, mode);
+      localStorage.setItem(this.storage.view, mode);
     },
     listFilter(mode) {
-      localStorage.setItem(STORAGE_FILTER, mode);
+      localStorage.setItem(this.storage.filter, mode);
     },
   },
   methods: {
     cacheKey(mode, date) {
-      return `${mode}::${date}`;
+      return `${this.bookId}::${mode}::${date}`;
     },
     persistChecks() {
       try {
-        localStorage.setItem(STORAGE_CHECKS, JSON.stringify(this.checksMap));
+        localStorage.setItem(
+          this.storage.checks,
+          JSON.stringify(this.checksMap)
+        );
       } catch {
         /* quota / private mode */
       }
     },
     persistReview() {
       try {
-        localStorage.setItem(STORAGE_REVIEW, JSON.stringify(this.reviewMap));
+        localStorage.setItem(
+          this.storage.review,
+          JSON.stringify(this.reviewMap)
+        );
       } catch {
         /* quota / private mode */
       }
     },
     persistHidden() {
       try {
-        localStorage.setItem(STORAGE_HIDDEN, JSON.stringify(this.hiddenMap));
+        localStorage.setItem(
+          this.storage.hidden,
+          JSON.stringify(this.hiddenMap)
+        );
       } catch {
         /* quota / private mode */
       }
@@ -288,7 +316,7 @@ export default {
     getCachedDay(date) {
       const key = this.cacheKey(this.studyMode, date);
       if (!this.dayCache[key]) {
-        const raw = findDayByDate(this.studyMode, date);
+        const raw = this.vocabBook.findDayByDate(this.studyMode, date);
         const cloned = applySavedFlags(
           cloneDay(raw),
           this.checksMap,
@@ -302,7 +330,7 @@ export default {
     onSelectMode(modeId) {
       if (modeId === this.studyMode) return;
       this.studyMode = modeId;
-      const days = listDaysForMode(modeId);
+      const days = this.vocabBook.listDaysForMode(modeId);
       this.activeDate = days[0]?.date || "";
     },
     onSelectDate(date) {

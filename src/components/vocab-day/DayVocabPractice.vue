@@ -113,8 +113,7 @@
 </template>
 
 <script>
-/** { [itemId]: { answer?: string, result?: 'ok'|'bad', revealed?: boolean } } */
-const STORAGE_PRACTICE = "day-vocab-practice";
+const DEFAULT_STORAGE_PRACTICE = "day-vocab-practice";
 
 function exampleSource(ex, studyMode) {
   if (!ex) return "";
@@ -137,9 +136,9 @@ function normalizeAnswer(s) {
     .replace(/[.!?…]+$/g, "");
 }
 
-function loadPracticeMap() {
+function loadPracticeMap(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_PRACTICE);
+    const raw = localStorage.getItem(key || DEFAULT_STORAGE_PRACTICE);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" ? parsed : {};
@@ -163,13 +162,17 @@ export default {
       type: Boolean,
       default: false,
     },
+    storageKey: {
+      type: String,
+      default: DEFAULT_STORAGE_PRACTICE,
+    },
   },
   data() {
     return {
       answers: {},
       results: {},
       revealed: {},
-      practiceMap: loadPracticeMap(),
+      practiceMap: loadPracticeMap(this.storageKey),
     };
   },
   computed: {
@@ -255,7 +258,7 @@ export default {
         this.$set(this.practiceMap, id, entry);
       }
       try {
-        localStorage.setItem(STORAGE_PRACTICE, JSON.stringify(this.practiceMap));
+        localStorage.setItem(this.storageKey, JSON.stringify(this.practiceMap));
       } catch {
         /* quota / private mode */
       }

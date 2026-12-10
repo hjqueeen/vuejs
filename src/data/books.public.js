@@ -13,6 +13,7 @@ import {
   PM_SOFTWARE_AGILE_CARD_IDS,
 } from "./pmSoftwareAgileContent.js";
 import { DAY_VOCAB_BOOK_ID } from "./dayVocabSample.js";
+import { POKSAK_VOCAB_BOOK_ID } from "./poksakTangerinesVocab.js";
 import {
   WAERME_KARTEIKARTEN_BOOK_ID,
   WAERME_KARTEIKARTEN_CARD_IDS,
@@ -140,6 +141,16 @@ export const publicBooks = [
     description:
       "날짜별 단어장. Day 9–31은 Betriebssystem Deutsch B2 녹취록(System Call→Paging·구어 통합). 공부 체크·다시 보기 필터·예문 연습 지원.",
     coverColor: "book-cover-a",
+    owner: "hyejin",
+  },
+  {
+    id: POKSAK_VOCAB_BOOK_ID,
+    templateType: "day-vocab",
+    title: "폭싹 속았수다",
+    subtitle: "독일어 자막 · 독→한 / 영→독",
+    description:
+      "넷플릭스 「폭싹 속았수다」 독일어 자막에서 뽑은 날짜별 단어장. 1화 「호로록 봄」부터 · 하루 약 30개.",
+    coverColor: "book-cover-e",
     owner: "hyejin",
   },
   {

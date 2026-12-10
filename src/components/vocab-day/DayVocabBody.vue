@@ -6,7 +6,12 @@
           <span class="day-vocab__day-label">DAY</span>
           <span class="day-vocab__day-num">{{ paddedDay }}</span>
         </h1>
-        <time v-if="date" class="day-vocab__date" :datetime="date">{{ date }}</time>
+        <time
+          v-if="showDate"
+          class="day-vocab__date"
+          :datetime="date"
+          >{{ date }}</time
+        >
       </div>
       <p class="day-vocab__meta">{{ metaLine }}</p>
       <p v-if="topic" class="day-vocab__topic">{{ topic }}</p>
@@ -79,6 +84,10 @@ export default {
   computed: {
     paddedDay() {
       return String(this.day).padStart(2, "0");
+    },
+    /** 달력 날짜(YYYY-MM-DD…)만 표시 — day-01 같은 내부 키는 숨김 */
+    showDate() {
+      return /^\d{4}-\d{2}-\d{2}/.test(String(this.date || ""));
     },
     pairLabel() {
       return getStudyMode(this.studyMode).pairLabel;

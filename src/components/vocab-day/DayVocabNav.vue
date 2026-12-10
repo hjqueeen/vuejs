@@ -34,9 +34,12 @@
               @click="$emit('select-date', item.date)"
             >
               <span class="day-nav__day">{{ pad(item.day) }}</span>
-              <time class="day-nav__date" :datetime="displayDate(item.date)">{{
-                shortDate(item.date)
-              }}</time>
+              <time
+                v-if="hasCalendarDate(item.date)"
+                class="day-nav__date"
+                :datetime="displayDate(item.date)"
+                >{{ shortDate(item.date) }}</time
+              >
               <span class="day-nav__count">{{ item.words.length }}</span>
               <span v-if="item.reviewCount" class="day-nav__review"
                 >다시 {{ item.reviewCount }}</span
@@ -72,13 +75,19 @@ const MONTH_KO = [
   "12월",
 ];
 
+function isCalendarDate(date) {
+  return /^\d{4}-\d{2}-\d{2}/.test(String(date || ""));
+}
+
 function monthKeyFromDate(date) {
+  if (!isCalendarDate(date)) return "days";
   const base = String(date || "").replace(/[a-z]+$/i, "");
   const m = base.match(/^(\d{4})-(\d{2})/);
-  return m ? `${m[1]}-${m[2]}` : "기타";
+  return m ? `${m[1]}-${m[2]}` : "days";
 }
 
 function monthLabel(monthKey) {
+  if (monthKey === "days" || monthKey === "기타") return "DAY";
   const m = String(monthKey).match(/^(\d{4})-(\d{2})$/);
   if (!m) return monthKey;
   const monthNum = Number(m[2]);
@@ -118,9 +127,13 @@ export default {
     monthGroups() {
       const map = new Map();
       const sorted = [...(this.days || [])].sort((a, b) => {
-        const da = String(a.date || "");
-        const db = String(b.date || "");
-        if (da !== db) return da.localeCompare(db);
+        const calA = isCalendarDate(a.date);
+        const calB = isCalendarDate(b.date);
+        if (calA && calB) {
+          const da = String(a.date || "");
+          const db = String(b.date || "");
+          if (da !== db) return da.localeCompare(db);
+        }
         return (a.day || 0) - (b.day || 0);
       });
 
@@ -139,10 +152,12 @@ export default {
         g.wordCount += item.words?.length || 0;
       });
 
-      // 강의·공부 시간순 (오래된 달 → 최근 달)
-      return [...map.values()].sort((a, b) =>
-        a.monthKey.localeCompare(b.monthKey)
-      );
+      // 강의·공부 시간순 (오래된 달 → 최근 달); DAY-only 그룹은 앞
+      return [...map.values()].sort((a, b) => {
+        if (a.monthKey === "days") return -1;
+        if (b.monthKey === "days") return 1;
+        return a.monthKey.localeCompare(b.monthKey);
+      });
     },
   },
   watch: {
@@ -176,13 +191,17 @@ export default {
     pad(n) {
       return String(n).padStart(2, "0");
     },
+    hasCalendarDate(date) {
+      return isCalendarDate(date);
+    },
     displayDate(date) {
       return String(date || "").replace(/[a-z]+$/i, "");
     },
     shortDate(date) {
+      if (!isCalendarDate(date)) return "";
       const base = this.displayDate(date);
       const m = base.match(/^\d{4}-(\d{2})-(\d{2})$/);
-      return m ? `${m[1]}-${m[2]}` : base;
+      return m ? `${m[1]}-${m[2]}` : "";
     },
     isOpen(monthKey) {
       return this.openMonths.includes(monthKey);
