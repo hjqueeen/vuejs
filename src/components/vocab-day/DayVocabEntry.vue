@@ -28,6 +28,8 @@
             />
           </label>
         </div>
+      </div>
+      <div class="day-entry__flags">
         <label
           class="day-entry__review"
           :class="{ 'day-entry__review--on': isMarkedForReview }"
@@ -293,6 +295,14 @@ export default {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+  margin-bottom: 4px;
+}
+
+.day-entry__flags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
@@ -348,7 +358,7 @@ export default {
   gap: 3px;
   margin: 0;
   padding: 1px 5px 1px 3px;
-  border: 1px solid #d8c4c7;
+  border: none;
   border-radius: 999px;
   background: #fff;
   cursor: pointer;
@@ -357,7 +367,6 @@ export default {
 }
 
 .day-entry__review--on {
-  border-color: var(--vd-pink);
   background: rgba(212, 90, 106, 0.1);
 }
 
@@ -397,7 +406,7 @@ export default {
   gap: 3px;
   margin: 0;
   padding: 1px 5px 1px 3px;
-  border: 1px solid #c8c4bc;
+  border: none;
   border-radius: 999px;
   background: #fff;
   cursor: pointer;
@@ -406,7 +415,6 @@ export default {
 }
 
 .day-entry__hide--on {
-  border-color: #7a756c;
   background: rgba(90, 90, 90, 0.1);
 }
 
