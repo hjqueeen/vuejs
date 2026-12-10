@@ -6,7 +6,13 @@
       <p class="practice__progress">{{ answeredCount }}/{{ items.length }}</p>
     </header>
 
-    <p v-if="!items.length" class="practice__empty">이 DAY에 예문이 없습니다.</p>
+    <p v-if="!items.length" class="practice__empty">
+      {{
+        filterCheckedOnly
+          ? "다시 볼 단어의 예문이 없습니다. 「다시」를 켠 뒤 와 주세요."
+          : "이 DAY에 예문이 없습니다."
+      }}
+    </p>
 
     <ol v-else class="practice__list">
       <li
@@ -152,6 +158,10 @@ export default {
     studyMode: {
       type: String,
       default: "de-ko",
+    },
+    filterCheckedOnly: {
+      type: Boolean,
+      default: false,
     },
   },
   data() {

@@ -8,17 +8,24 @@
         </h1>
         <time v-if="date" class="day-vocab__date" :datetime="date">{{ date }}</time>
       </div>
-      <p class="day-vocab__meta">{{ pairLabel }} · {{ words.length }}단어</p>
+      <p class="day-vocab__meta">{{ metaLine }}</p>
+      <p v-if="topic" class="day-vocab__topic">{{ topic }}</p>
       <p v-if="subtitle" class="day-vocab__subtitle">{{ subtitle }}</p>
     </header>
 
-    <div class="day-vocab__list">
+    <p v-if="!words.length" class="day-vocab__empty">
+      {{ emptyMessage }}
+    </p>
+
+    <div v-else class="day-vocab__list">
       <DayVocabEntry
         v-for="word in words"
         :key="word.id"
         :word="word"
         :study-mode="studyMode"
         @check-change="onCheckChange"
+        @review-change="onReviewChange"
+        @hide-change="onHideChange"
       />
     </div>
   </section>
@@ -41,9 +48,23 @@ export default {
       type: String,
       default: "",
     },
+    topic: {
+      type: String,
+      default: "",
+    },
     words: {
       type: Array,
       default: () => [],
+    },
+    /** 필터 전 전체 개수 (복습만 보기 시 표시용) */
+    totalCount: {
+      type: Number,
+      default: null,
+    },
+    /** all | review | hidden */
+    listFilter: {
+      type: String,
+      default: "all",
     },
     subtitle: {
       type: String,
@@ -62,10 +83,36 @@ export default {
     pairLabel() {
       return getStudyMode(this.studyMode).pairLabel;
     },
+    emptyMessage() {
+      if (this.listFilter === "review") {
+        return "다시 볼 단어가 없습니다. 단어 옆 「다시」를 켜 주세요.";
+      }
+      if (this.listFilter === "hidden") {
+        return "숨긴 단어가 없습니다.";
+      }
+      return "이 DAY에 단어가 없습니다. (숨긴 항목은 「숨김」 필터에서 볼 수 있어요)";
+    },
+    metaLine() {
+      const total =
+        typeof this.totalCount === "number" ? this.totalCount : this.words.length;
+      if (this.listFilter === "review") {
+        return `${this.pairLabel} · 다시 보기 ${this.words.length}/${total}단어`;
+      }
+      if (this.listFilter === "hidden") {
+        return `${this.pairLabel} · 숨김 ${this.words.length}/${total}단어`;
+      }
+      return `${this.pairLabel} · ${this.words.length}/${total}단어`;
+    },
   },
   methods: {
     onCheckChange(payload) {
       this.$emit("check-change", payload);
+    },
+    onReviewChange(payload) {
+      this.$emit("review-change", payload);
+    },
+    onHideChange(payload) {
+      this.$emit("hide-change", payload);
     },
   },
 };
@@ -134,10 +181,28 @@ export default {
   letter-spacing: 0.02em;
 }
 
+.day-vocab__topic {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--c-text-primary);
+  line-height: 1.35;
+}
+
 .day-vocab__subtitle {
   margin: 4px 0 0;
   font-size: 0.85rem;
   color: var(--c-text-secondary);
+}
+
+.day-vocab__empty {
+  margin: 28px 0 0;
+  padding: 18px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--c-text-muted);
+  background: var(--c-border-subtle);
+  border-radius: 8px;
 }
 
 .day-vocab__list {

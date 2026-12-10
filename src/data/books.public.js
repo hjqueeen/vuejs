@@ -138,7 +138,7 @@ export const publicBooks = [
     title: "DAY 단어장",
     subtitle: "날짜별 · 독→한 / 영→독",
     description:
-      "그날 공부한 단어를 날짜별로 모아 둡니다. 독일어(한글 해석)와 영어(독일어 해석)를 전환하고, 예문 연습으로 복습합니다.",
+      "날짜별 단어장. Day 9–31은 Betriebssystem Deutsch B2 녹취록(System Call→Paging·구어 통합). 공부 체크·다시 보기 필터·예문 연습 지원.",
     coverColor: "book-cover-a",
     owner: "hyejin",
   },

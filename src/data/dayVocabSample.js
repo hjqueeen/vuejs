@@ -6,10 +6,14 @@
  *  2) 그날 공부한 만큼 pairs[] 에 push (개수 제한 없음, 예문 쪽당 1~4)
  *  3) 새 날짜면 dayVocabDaySources 에 { day, date, pairs } 추가
  *     → 번호(0001…)는 전체 단어장에서 이어서 자동 부여 (ID처럼 사용)
+ *  4) BS Deutsch B2 녹취록 Day 10+ :
+ *     node scripts/import-deutsch-b2-days.mjs
  *
  * de: headword + meaning(ko) + examples[{ de, ko }]
  * en: headword + meaning(de) + examples[{ en, de }]
  */
+
+import { deutschB2DaySources } from "./dayVocab/deutschB2Days.generated.js";
 
 export const DAY_VOCAB_BOOK_ID = "book-day-vocab";
 
@@ -79,7 +83,12 @@ export function makeWord({
     derivatives: derivatives.map((d) =>
       typeof d === "string" ? { word: d } : d
     ),
+    /** 공부했을 때 체크 (암기 진행) */
     checks: [false, false],
+    /** 다시 보고 싶은 단어 표시 */
+    review: false,
+    /** 공부 완료로 목록에서 숨김 */
+    hidden: false,
   };
 }
 
@@ -113,17 +122,20 @@ function projectPair(pair, mode, wordNo) {
 /**
  * @param {object} opts
  * @param {number} [opts.indexStart] 이 DAY 첫 단어의 전역 번호 (1-based)
+ * @param {string} [opts.topic] 강의 주제 (네비 표시용)
  */
-export function buildDayFromPairs({ day, date, pairs, indexStart = 1 }) {
+export function buildDayFromPairs({ day, date, pairs, indexStart = 1, topic = "" }) {
   return {
     day,
     date,
+    topic,
     pairs,
     indexStart,
     forMode(mode) {
       return {
         day,
         date,
+        topic,
         lang: mode === "en-de" ? "en" : "de",
         meaningLang: mode === "en-de" ? "de" : "ko",
         words: pairs.map((p, i) => projectPair(p, mode, indexStart + i)),
@@ -135,8 +147,14 @@ export function buildDayFromPairs({ day, date, pairs, indexStart = 1 }) {
 /** 여러 DAY를 이어 번호가 끊기지 않게 조립 */
 export function buildChainedDays(sources) {
   let nextNo = 1;
-  return sources.map(({ day, date, pairs }) => {
-    const built = buildDayFromPairs({ day, date, pairs, indexStart: nextNo });
+  return sources.map(({ day, date, pairs, topic }) => {
+    const built = buildDayFromPairs({
+      day,
+      date,
+      pairs,
+      topic: topic || "",
+      indexStart: nextNo,
+    });
     nextNo += pairs.length;
     return built;
   });
@@ -5057,7 +5075,1934 @@ const day08Pairs = [
   }),
 ];
 
-/** 새 날짜 추가: 이 배열에 { day, date, pairs } 만 push */
+const DAY9 = 9;
+const DATE9 = "2026-08-20";
+const TOPIC9 = "System Call, Dateisystem, Treiber";
+
+/**
+ * DAY 09 — Betriebssystem 2-2 (20260820)
+ * 출처: 20260820_Deutsch_B2.md 전체 + 녹취록 본론
+ * 목표: 문장 통째로 암기 → System Call 30초 독일어 설명
+ * Day 10+ : scripts/import-deutsch-b2-days.mjs 로 생성
+ */
+const day09Pairs = [
+  makePair({
+    day: DAY9,
+    slot: 0,
+    pos: "명",
+    de: {
+      headword: "der Systemaufruf / System Call",
+      meaning:
+        "시스템 호출 — 커널이 제공하는, User-Space에서 호출하는 함수·인터페이스",
+      synonyms: ["der System Call", "die Kernel-Funktion"],
+      examples: [
+        {
+          de: "System Calls sind Funktionen, die der Kernel bereitstellt.",
+          ko: "System Call은 커널이 제공하는 함수들이다.",
+        },
+        {
+          de: "Der Sinn ist, dass nicht jedes Programm alles verändern kann.",
+          ko: "요점은 모든 프로그램이 무엇이든 바꿀 수 없게 하려는 것이다.",
+        },
+      ],
+      derivatives: [
+        { word: "aufrufen", pos: "동", meaning: "호출하다" },
+        { word: "der Kernel", pos: "명", meaning: "커널" },
+      ],
+    },
+    en: {
+      headword: "system call",
+      meaning: ["der Systemaufruf", "System Call"],
+      synonyms: ["kernel call"],
+      examples: [
+        {
+          en: "System calls are functions provided by the kernel.",
+          de: "System Calls sind Funktionen, die der Kernel bereitstellt.",
+        },
+        {
+          en: "The point is that not every program can change everything.",
+          de: "Der Sinn ist, dass nicht jedes Programm alles verändern kann.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 1,
+    pos: "동",
+    de: {
+      headword: "bereitstellen",
+      meaning: "제공하다, 마련해 두다",
+      synonyms: ["zur Verfügung stellen", "anbieten"],
+      examples: [
+        {
+          de: "Der Kernel stellt Funktionen bereit, die vom User aufgerufen werden können.",
+          ko: "커널은 사용자가 호출할 수 있는 함수들을 제공한다.",
+        },
+        {
+          de: "Der Treiber stellt eine interne Schnittstelle bereit.",
+          ko: "드라이버는 내부 인터페이스를 제공한다.",
+        },
+      ],
+      derivatives: [
+        { word: "die Bereitstellung", pos: "명", meaning: "제공, 준비" },
+      ],
+    },
+    en: {
+      headword: "provide / make available",
+      meaning: ["bereitstellen"],
+      synonyms: ["supply", "offer"],
+      examples: [
+        {
+          en: "The kernel provides functions that can be called by the user.",
+          de: "Der Kernel stellt Funktionen bereit, die vom User aufgerufen werden können.",
+        },
+        {
+          en: "The driver provides an internal interface.",
+          de: "Der Treiber stellt eine interne Schnittstelle bereit.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 2,
+    pos: "부/구",
+    de: {
+      headword: "angenommen",
+      meaning: "가정하건대, ~라고 가정하면 (학술 가정 틀)",
+      synonyms: ["gesetzt den Fall", "unter der Annahme"],
+      examples: [
+        {
+          de: "Angenommen, es gäbe keinen System Call…",
+          ko: "가정하건대 System Call이 없다면…",
+        },
+        {
+          de: "Angenommen, es gäbe keinen Treiber, dann müsste jedes Programm den Controller selbst bedienen.",
+          ko: "드라이버가 없다고 가정하면, 모든 프로그램이 컨트롤러를 직접 다뤄야 할 것이다.",
+        },
+      ],
+      derivatives: [
+        {
+          word: "davon ausgehen, dass",
+          pos: "구",
+          meaning: "~라고 전제하다 / 가정하다",
+        },
+      ],
+    },
+    en: {
+      headword: "assuming / suppose",
+      meaning: ["angenommen"],
+      synonyms: ["suppose that", "let's assume"],
+      examples: [
+        {
+          en: "Assuming there were no system call…",
+          de: "Angenommen, es gäbe keinen System Call…",
+        },
+        {
+          en: "Assuming there were no driver, every program would have to operate the controller itself.",
+          de: "Angenommen, es gäbe keinen Treiber, dann müsste jedes Programm den Controller selbst bedienen.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 3,
+    pos: "명",
+    de: {
+      headword: "das Dateisystem",
+      meaning: "파일시스템 — 디스크의 0과 1을 어떤 규칙으로 조직할지 정함",
+      synonyms: ["das Filesystem", "NTFS", "ext4"],
+      examples: [
+        {
+          de: "Das Dateisystem legt fest, wie Nullen und Einsen organisiert sind.",
+          ko: "파일시스템은 0과 1이 어떻게 조직되는지를 정한다.",
+        },
+        {
+          de: "Das heißt, das Dateisystem legt diese Regeln fest.",
+          ko: "즉, 파일시스템이 그 규칙들을 정한다.",
+        },
+      ],
+      derivatives: [
+        { word: "festlegen", pos: "동", meaning: "규정하다, 정하다" },
+        { word: "die Partition", pos: "명", meaning: "파티션" },
+      ],
+    },
+    en: {
+      headword: "file system / filesystem",
+      meaning: ["das Dateisystem"],
+      synonyms: ["FS"],
+      examples: [
+        {
+          en: "The file system defines how zeros and ones are organized.",
+          de: "Das Dateisystem legt fest, wie Nullen und Einsen organisiert sind.",
+        },
+        {
+          en: "That means the file system sets these rules.",
+          de: "Das heißt, das Dateisystem legt diese Regeln fest.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 4,
+    pos: "부/구",
+    de: {
+      headword: "zuallererst … sonst",
+      meaning: "무엇보다 먼저 … 그렇지 않으면",
+      synonyms: ["zuerst … sonst", "als Erstes … ansonsten"],
+      examples: [
+        {
+          de: "Zuallererst muss das Programm die Regeln kennen, sonst hat es keine Chance.",
+          ko: "무엇보다 프로그램이 규칙을 알아야 한다. 아니면 기회가 없다.",
+        },
+        {
+          de: "Zuallererst braucht man Rechte, sonst scheitert der Aufruf.",
+          ko: "무엇보다 권한이 필요하다. 아니면 호출이 실패한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "first of all … otherwise",
+      meaning: ["zuallererst … sonst"],
+      synonyms: ["first … or else"],
+      examples: [
+        {
+          en: "First of all the program must know the rules, otherwise it has no chance.",
+          de: "Zuallererst muss das Programm die Regeln kennen, sonst hat es keine Chance.",
+        },
+        {
+          en: "First of all you need permissions, otherwise the call fails.",
+          de: "Zuallererst braucht man Rechte, sonst scheitert der Aufruf.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 5,
+    pos: "전/구",
+    de: {
+      headword: "je nach",
+      meaning: "~에 따라(서)",
+      synonyms: ["abhängig von", "entsprechend"],
+      examples: [
+        {
+          de: "Je nach Hardware-Architektur ist das unterschiedlich organisiert.",
+          ko: "하드웨어 아키텍처에 따라 다르게 구성된다.",
+        },
+        {
+          de: "Je nach Dateisystem unterscheidet sich die Struktur.",
+          ko: "파일시스템에 따라 구조가 달라진다.",
+        },
+      ],
+    },
+    en: {
+      headword: "depending on / according to",
+      meaning: ["je nach"],
+      synonyms: ["based on"],
+      examples: [
+        {
+          en: "Depending on the hardware architecture, it is organized differently.",
+          de: "Je nach Hardware-Architektur ist das unterschiedlich organisiert.",
+        },
+        {
+          en: "Depending on the file system, the structure differs.",
+          de: "Je nach Dateisystem unterscheidet sich die Struktur.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 6,
+    pos: "동",
+    de: {
+      headword: "übersetzen (auf)",
+      meaning: "(요청·추상적 호출을) ~로 변환·번역하다",
+      synonyms: ["umsetzen", "übertragen"],
+      examples: [
+        {
+          de: "Das Betriebssystem übersetzt die Anfrage auf eine treiberspezifische Anweisung.",
+          ko: "운영체제는 그 요청을 드라이버 고유의 명령으로 변환한다.",
+        },
+        {
+          de: "So übersetzt das OS eure abstrakte System-Call-Anfrage auf eine treiberspezifische Anweisung.",
+          ko: "그렇게 OS가 추상적인 System Call 요청을 드라이버 전용 명령으로 바꾼다.",
+        },
+      ],
+      derivatives: [
+        { word: "die Anweisung", pos: "명", meaning: "명령, 지시" },
+        { word: "abstrakt", pos: "형", meaning: "추상적인" },
+      ],
+    },
+    en: {
+      headword: "translate / map (onto)",
+      meaning: ["übersetzen (auf)"],
+      synonyms: ["convert", "map to"],
+      examples: [
+        {
+          en: "The operating system translates the request into a driver-specific instruction.",
+          de: "Das Betriebssystem übersetzt die Anfrage auf eine treiberspezifische Anweisung.",
+        },
+        {
+          en: "This is how the OS maps your abstract system-call request onto a driver-specific instruction.",
+          de: "So übersetzt das OS eure abstrakte System-Call-Anfrage auf eine treiberspezifische Anweisung.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 7,
+    pos: "구",
+    de: {
+      headword: "es geht (nicht) darum, zu…",
+      meaning: "요점은 ~하는 것이다 / ~하는 게 아니다",
+      synonyms: ["es kommt darauf an", "der Punkt ist"],
+      examples: [
+        {
+          de: "Es geht nicht darum, die schönste Präsentation zu machen, sondern die Inhalte zu zeigen.",
+          ko: "예쁜 발표를 하는 게 아니라, 내용을 보여주는 게 요점이다.",
+        },
+        {
+          de: "Es geht darum, den System Call zu verstehen.",
+          ko: "요점은 System Call을 이해하는 것이다.",
+        },
+      ],
+    },
+    en: {
+      headword: "it's (not) about…",
+      meaning: ["es geht (nicht) darum, zu…"],
+      synonyms: ["the point is"],
+      examples: [
+        {
+          en: "It's not about making the nicest presentation, but about showing the content.",
+          de: "Es geht nicht darum, die schönste Präsentation zu machen, sondern die Inhalte zu zeigen.",
+        },
+        {
+          en: "It's about understanding the system call.",
+          de: "Es geht darum, den System Call zu verstehen.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 8,
+    pos: "명",
+    de: {
+      headword: "der Treiber",
+      meaning: "드라이버 — 특정 컨트롤러 명령을 알고 OS와 하드웨어를 연결",
+      synonyms: ["der Gerätetreiber", "device driver"],
+      examples: [
+        {
+          de: "Der Treiber redet dann mit dem Controller.",
+          ko: "그러고 나서 드라이버가 컨트롤러와 대화한다.",
+        },
+        {
+          de: "Für den Festplattencontroller gibt es einen entsprechenden Treiber.",
+          ko: "디스크 컨트롤러에는 그에 맞는 드라이버가 있다.",
+        },
+      ],
+      derivatives: [
+        { word: "der Controller", pos: "명", meaning: "(디스크) 컨트롤러" },
+        { word: "die Schnittstelle", pos: "명", meaning: "인터페이스" },
+      ],
+    },
+    en: {
+      headword: "driver / device driver",
+      meaning: ["der Treiber"],
+      synonyms: ["device driver"],
+      examples: [
+        {
+          en: "The driver then talks to the controller.",
+          de: "Der Treiber redet dann mit dem Controller.",
+        },
+        {
+          en: "There is a corresponding driver for the disk controller.",
+          de: "Für den Festplattencontroller gibt es einen entsprechenden Treiber.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 9,
+    pos: "동",
+    de: {
+      headword: "ansteuern",
+      meaning: "제어하다, 구동하다, (하드웨어를) 대상으로 명령을 보내다",
+      synonyms: ["steuern", "ansteuern von"],
+      examples: [
+        {
+          de: "Der Controller weiß, wie er die einzelnen Festplatten ansteuert.",
+          ko: "컨트롤러는 개별 디스크를 어떻게 제어하는지 안다.",
+        },
+        {
+          de: "Manchmal muss man diese Register über CPU-Instruktionen ansteuern.",
+          ko: "때로는 이 레지스터들을 CPU 명령으로 제어해야 한다.",
+        },
+      ],
+      derivatives: [
+        { word: "das Register", pos: "명", meaning: "레지스터" },
+        { word: "bedienen", pos: "동", meaning: "다루다, 조작하다" },
+      ],
+    },
+    en: {
+      headword: "control / drive / address (hardware)",
+      meaning: ["ansteuern"],
+      synonyms: ["actuate", "drive"],
+      examples: [
+        {
+          en: "The controller knows how to drive the individual hard disks.",
+          de: "Der Controller weiß, wie er die einzelnen Festplatten ansteuert.",
+        },
+        {
+          en: "Sometimes you have to address these registers via CPU instructions.",
+          de: "Manchmal muss man diese Register über CPU-Instruktionen ansteuern.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 10,
+    pos: "동",
+    de: {
+      headword: "zusammenfassen",
+      meaning: "요약하다",
+      synonyms: ["resümieren", "kurz wiedergeben"],
+      examples: [
+        {
+          de: "Ich fasse mal kurz zusammen, weil die Antworten ein bisschen länger waren.",
+          ko: "답이 좀 길어서 짧게 요약할게.",
+        },
+        {
+          de: "Ich fasse kurz zusammen, was der Kernel übernimmt.",
+          ko: "커널이 무엇을 맡는지 짧게 요약한다.",
+        },
+      ],
+      derivatives: [
+        { word: "die Zusammenfassung", pos: "명", meaning: "요약" },
+      ],
+    },
+    en: {
+      headword: "summarize",
+      meaning: ["zusammenfassen"],
+      synonyms: ["sum up", "recap"],
+      examples: [
+        {
+          en: "I'll briefly summarize, because the answers were a bit long.",
+          de: "Ich fasse mal kurz zusammen, weil die Antworten ein bisschen länger waren.",
+        },
+        {
+          en: "I'll briefly summarize what the kernel takes over.",
+          de: "Ich fasse kurz zusammen, was der Kernel übernimmt.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 11,
+    pos: "동/구",
+    de: {
+      headword: "stoßen auf",
+      meaning: "(문제·어려움에) 부딪히다, 마주치다",
+      synonyms: ["treffen auf", "geraten in"],
+      examples: [
+        {
+          de: "Ich bin neugierig, auf was für Probleme ihr gestoßen seid.",
+          ko: "어떤 문제에 부딪혔는지 궁금하다.",
+        },
+        {
+          de: "Darüber bin ich auch schon gestolpert.",
+          ko: "나도 거기서 걸려 넘어져 봤다. (= 같은 문제를 겪음)",
+        },
+      ],
+      derivatives: [
+        {
+          word: "stolpern über",
+          pos: "동/구",
+          meaning: "~에 걸려 넘어지다 (문제 겪음의 구어)",
+        },
+      ],
+    },
+    en: {
+      headword: "run into / come across",
+      meaning: ["stoßen auf"],
+      synonyms: ["encounter", "hit"],
+      examples: [
+        {
+          en: "I'm curious what kinds of problems you ran into.",
+          de: "Ich bin neugierig, auf was für Probleme ihr gestoßen seid.",
+        },
+        {
+          en: "I've stumbled over that before too.",
+          de: "Darüber bin ich auch schon gestolpert.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 12,
+    pos: "부",
+    de: {
+      headword: "nichtsdestotrotz",
+      meaning: "그럼에도 불구하고",
+      synonyms: ["trotzdem", "dennoch", "nichtsdestoweniger"],
+      examples: [
+        {
+          de: "Nichtsdestotrotz muss das Programm mit dem Controller reden.",
+          ko: "그럼에도 불구하고 프로그램은 컨트롤러와 대화해야 한다.",
+        },
+        {
+          de: "Nichtsdestotrotz bleibt die Abstraktion nützlich.",
+          ko: "그럼에도 추상화는 유용하다.",
+        },
+      ],
+      derivatives: [
+        { word: "die Abstraktion", pos: "명", meaning: "추상화" },
+      ],
+    },
+    en: {
+      headword: "nonetheless / nevertheless",
+      meaning: ["nichtsdestotrotz"],
+      synonyms: ["still", "even so"],
+      examples: [
+        {
+          en: "Nonetheless, the program has to talk to the controller.",
+          de: "Nichtsdestotrotz muss das Programm mit dem Controller reden.",
+        },
+        {
+          en: "Nonetheless, the abstraction remains useful.",
+          de: "Nichtsdestotrotz bleibt die Abstraktion nützlich.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 13,
+    pos: "구",
+    de: {
+      headword: "im Hinterkopf speichern",
+      meaning: "일단 머릿속에 넣어 두다, 기억해 두다",
+      synonyms: ["sich merken", "im Gedächtnis behalten"],
+      examples: [
+        {
+          de: "Das könnt ihr euch schon mal im Hinterkopf speichern.",
+          ko: "그건 일단 머릿속에 넣어 두세요.",
+        },
+        {
+          de: "Speichert euch das Prinzip „Everything is a File“ im Hinterkopf.",
+          ko: "„Everything is a File“ 원칙을 머릿속에 넣어 두세요.",
+        },
+      ],
+      derivatives: [
+        {
+          word: "das Paradigma",
+          pos: "명",
+          meaning: "패러다임 (Unix: Everything is a File)",
+        },
+      ],
+    },
+    en: {
+      headword: "keep in the back of your mind",
+      meaning: ["im Hinterkopf speichern"],
+      synonyms: ["bear in mind", "file away"],
+      examples: [
+        {
+          en: "You can keep that in the back of your mind for now.",
+          de: "Das könnt ihr euch schon mal im Hinterkopf speichern.",
+        },
+        {
+          en: "Keep the “Everything is a File” principle in the back of your mind.",
+          de: "Speichert euch das Prinzip „Everything is a File“ im Hinterkopf.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 14,
+    pos: "부",
+    de: {
+      headword: "ansonsten",
+      meaning: "그렇지 않으면; 그거 말고는 / 그 외에는 (전환)",
+      synonyms: ["sonst", "andernfalls", "im Übrigen"],
+      examples: [
+        {
+          de: "Ansonsten lass uns mal so ein bisschen Refreshing und Brainstorming machen.",
+          ko: "그거 말고, 잠깐 복습·브레인스토밍 하자.",
+        },
+        {
+          de: "Ansonsten gehen wir zur nächsten Aufgabe über.",
+          ko: "그 외에는 다음 과제로 넘어간다.",
+        },
+      ],
+    },
+    en: {
+      headword: "otherwise / apart from that",
+      meaning: ["ansonsten"],
+      synonyms: ["other than that", "else"],
+      examples: [
+        {
+          en: "Apart from that, let's do a bit of refreshing and brainstorming.",
+          de: "Ansonsten lass uns mal so ein bisschen Refreshing und Brainstorming machen.",
+        },
+        {
+          en: "Otherwise we'll move on to the next task.",
+          de: "Ansonsten gehen wir zur nächsten Aufgabe über.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 15,
+    pos: "동/구",
+    de: {
+      headword: "sich beschäftigen mit / zusammenschmeißen",
+      meaning:
+        "~을 다루다·탐구하다 / (결과·노트를) 한데 합치다 (구어)",
+      synonyms: ["sich befassen mit", "zusammenwerfen", "bündeln"],
+      examples: [
+        {
+          de: "Beschäftigt euch damit bitte in Ruhe und schmeißt danach eure Findings zusammen.",
+          ko: "차분히 다루고, 나중에 결과를 합쳐라.",
+        },
+        {
+          de: "Findet heraus, wie man System Calls beobachtet, führt ein Programm aus und sucht euch einen heraus.",
+          ko: "System Call을 어떻게 관찰하는지 알아보고, 프로그램을 실행한 뒤 하나를 골라라.",
+        },
+      ],
+      derivatives: [
+        { word: "beobachten", pos: "동", meaning: "관찰하다" },
+        { word: "ausführen", pos: "동", meaning: "실행하다" },
+        {
+          word: "sich entscheiden für",
+          pos: "구",
+          meaning: "~을 선택하다",
+        },
+      ],
+    },
+    en: {
+      headword: "work on / deal with · throw together",
+      meaning: ["sich beschäftigen mit", "zusammenschmeißen"],
+      synonyms: ["engage with", "pool"],
+      examples: [
+        {
+          en: "Please work on it calmly and then throw your findings together.",
+          de: "Beschäftigt euch damit bitte in Ruhe und schmeißt danach eure Findings zusammen.",
+        },
+        {
+          en: "Find out how to observe system calls, run a program, and pick one out.",
+          de: "Findet heraus, wie man System Calls beobachtet, führt ein Programm aus und sucht euch einen heraus.",
+        },
+      ],
+    },
+  }),
+  // —— §1 강의·토론 (나머지) ——
+  makePair({
+    day: DAY9,
+    slot: 16,
+    pos: "동/구",
+    de: {
+      headword: "auffallen / einfallen / raus damit",
+      meaning:
+        "눈에 띄다 / 생각이 나다 / (구어) 그냥 말해 버려",
+      synonyms: ["bemerken", "in den Sinn kommen", "sagen"],
+      examples: [
+        {
+          de: "Falls euch was auffällt oder einfällt, bitte einfach raus damit.",
+          ko: "뭔가 눈에 띄거나 생각나면 그냥 말해 주세요.",
+        },
+        {
+          de: "Falls euch ein Fehler auffällt, sagt bitte Bescheid.",
+          ko: "오류가 눈에 띄면 알려 주세요.",
+        },
+      ],
+    },
+    en: {
+      headword: "notice / occur to / spit it out",
+      meaning: ["auffallen", "einfallen", "raus damit"],
+      synonyms: ["come to mind", "just say it"],
+      examples: [
+        {
+          en: "If anything stands out or occurs to you, please just say it.",
+          de: "Falls euch was auffällt oder einfällt, bitte einfach raus damit.",
+        },
+        {
+          en: "If a mistake stands out to you, please let us know.",
+          de: "Falls euch ein Fehler auffällt, sagt bitte Bescheid.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 17,
+    pos: "동/구",
+    de: {
+      headword: "sich konzentrieren auf / das braucht kein Mensch",
+      meaning: "~에 집중하다 / 그런 건 아무도 필요 없다 (강한 구어)",
+      synonyms: ["sich fokussieren auf", "unnötig sein"],
+      examples: [
+        {
+          de: "Konzentriert euch auf die Inhalte — das braucht kein Mensch, eine tolle PowerPoint.",
+          ko: "내용에 집중해라. 화려한 PPT는 아무도 필요 없다.",
+        },
+        {
+          de: "Konzentriert euch auf die Argumente, nicht auf das Design.",
+          ko: "디자인이 아니라 논거에 집중해라.",
+        },
+      ],
+      derivatives: [
+        {
+          word: "Das brauche kein Mensch.",
+          pos: "구",
+          meaning: "그런 거 아무도 필요 없어. (구어)",
+        },
+      ],
+    },
+    en: {
+      headword: "focus on / nobody needs that",
+      meaning: ["sich konzentrieren auf", "das braucht kein Mensch"],
+      synonyms: ["concentrate on", "no one needs"],
+      examples: [
+        {
+          en: "Focus on the content — nobody needs a fancy PowerPoint.",
+          de: "Konzentriert euch auf die Inhalte — das braucht kein Mensch, eine tolle PowerPoint.",
+        },
+        {
+          en: "Focus on the arguments, not on the design.",
+          de: "Konzentriert euch auf die Argumente, nicht auf das Design.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 18,
+    pos: "구",
+    de: {
+      headword: "Sinn ergeben",
+      meaning: "말이 되다, 이치에 맞다",
+      synonyms: ["sinnvoll sein", "einleuchten"],
+      examples: [
+        {
+          de: "Das hat Sinn ergeben. / Es hat Sinn ergeben.",
+          ko: "말이 됐다. / 이치에 맞았다.",
+        },
+        {
+          de: "Die Erklärung hat Sinn ergeben.",
+          ko: "그 설명이 이치에 맞았다.",
+        },
+      ],
+    },
+    en: {
+      headword: "make sense",
+      meaning: ["Sinn ergeben"],
+      synonyms: ["be sensible", "add up"],
+      examples: [
+        {
+          en: "That made sense.",
+          de: "Das hat Sinn ergeben. / Es hat Sinn ergeben.",
+        },
+        {
+          en: "The explanation made sense.",
+          de: "Die Erklärung hat Sinn ergeben.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 19,
+    pos: "구",
+    de: {
+      headword: "gerne noch … diskutieren wollen",
+      meaning:
+        "그걸 좀 더 토론하고 싶다 (구어 이중 조동사 · 공손·탐색적)",
+      synonyms: ["noch genauer besprechen", "weiter diskutieren"],
+      examples: [
+        {
+          de: "Ich würde das gerne noch ein bisschen diskutieren wollen.",
+          ko: "그걸 좀 더 토론하고 싶다.",
+        },
+        {
+          de: "Ich würde das gerne noch genauer erklären.",
+          ko: "그걸 좀 더 자세히 설명하고 싶다.",
+        },
+      ],
+    },
+    en: {
+      headword: "would like to discuss a bit more",
+      meaning: ["gerne noch diskutieren wollen"],
+      synonyms: ["want to discuss further"],
+      examples: [
+        {
+          en: "I'd like to discuss that a bit more.",
+          de: "Ich würde das gerne noch ein bisschen diskutieren wollen.",
+        },
+        {
+          en: "I'd like to explain that a bit more precisely.",
+          de: "Ich würde das gerne noch genauer erklären.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 20,
+    pos: "부/구",
+    de: {
+      headword: "bloß … damit",
+      meaning: "그냥·제발 … 하도록 (목적절 damit)",
+      synonyms: ["bitte … damit", "einfach … damit"],
+      examples: [
+        {
+          de: "Mach bloß ein paar Pausen, damit ich mithören lassen kann.",
+          ko: "잠깐잠깐 쉬어 줘, 내가 온라인에도 들려줄 수 있게.",
+        },
+        {
+          de: "Mach Pausen, damit alle folgen können.",
+          ko: "모두가 따라올 수 있게 쉬어 가며 말해.",
+        },
+      ],
+      derivatives: [
+        { word: "mithören lassen", pos: "구", meaning: "함께 듣게 하다" },
+      ],
+    },
+    en: {
+      headword: "just … so that",
+      meaning: ["bloß … damit"],
+      synonyms: ["please … so that"],
+      examples: [
+        {
+          en: "Just take a few pauses so I can let others listen in.",
+          de: "Mach bloß ein paar Pausen, damit ich mithören lassen kann.",
+        },
+        {
+          en: "Take pauses so everyone can follow.",
+          de: "Mach Pausen, damit alle folgen können.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 21,
+    pos: "명/구",
+    de: {
+      headword: "eine Vorstellung von / davon haben",
+      meaning: "~에 대한 감·개념·아이디어가 있다",
+      synonyms: ["eine Idee von", "sich vorstellen können"],
+      examples: [
+        {
+          de: "Habt ihr eine Vorstellung davon, was das Programm alles machen muss?",
+          ko: "프로그램이 뭘 다 해야 할지 감이 있나?",
+        },
+        {
+          de: "Habt ihr eine Vorstellung davon, wie ein Treiber arbeitet?",
+          ko: "드라이버가 어떻게 작동하는지 감이 있나?",
+        },
+      ],
+    },
+    en: {
+      headword: "have an idea / notion of",
+      meaning: ["eine Vorstellung von / davon haben"],
+      synonyms: ["have a sense of", "picture"],
+      examples: [
+        {
+          en: "Do you have an idea of everything the program has to do?",
+          de: "Habt ihr eine Vorstellung davon, was das Programm alles machen muss?",
+        },
+        {
+          en: "Do you have an idea of how a driver works?",
+          de: "Habt ihr eine Vorstellung davon, wie ein Treiber arbeitet?",
+        },
+      ],
+    },
+  }),
+  // —— §2 설명·논리 (나머지) ——
+  makePair({
+    day: DAY9,
+    slot: 22,
+    pos: "구",
+    de: {
+      headword: "das heißt",
+      meaning: "즉, 다시 말해 (정의·재진술)",
+      synonyms: ["also", "mit anderen Worten", "sprich"],
+      examples: [
+        {
+          de: "Das heißt, das Dateisystem legt diese Regeln fest.",
+          ko: "즉, 파일시스템이 그 규칙들을 정한다.",
+        },
+        {
+          de: "Das heißt, der Kernel vermittelt den Zugriff.",
+          ko: "즉, 커널이 접근을 중개한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "that means / i.e.",
+      meaning: ["das heißt"],
+      synonyms: ["in other words", "namely"],
+      examples: [
+        {
+          en: "That means the file system sets these rules.",
+          de: "Das heißt, das Dateisystem legt diese Regeln fest.",
+        },
+        {
+          en: "That means the kernel mediates the access.",
+          de: "Das heißt, der Kernel vermittelt den Zugriff.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 23,
+    pos: "부",
+    de: {
+      headword: "unter Umständen",
+      meaning: "경우에 따라, 어쩌면 (완곡·가능성)",
+      synonyms: ["möglicherweise", "eventuell", "gegebenenfalls"],
+      examples: [
+        {
+          de: "Unter Umständen kommen durchaus mehrere Gruppen dran.",
+          ko: "경우에 따라 여러 조가 발표할 수도 있다.",
+        },
+        {
+          de: "Unter Umständen reicht ein Beispiel nicht.",
+          ko: "경우에 따라 예시 하나로는 부족하다.",
+        },
+      ],
+    },
+    en: {
+      headword: "under certain circumstances / possibly",
+      meaning: ["unter Umständen"],
+      synonyms: ["possibly", "in some cases"],
+      examples: [
+        {
+          en: "Under certain circumstances, several groups may present.",
+          de: "Unter Umständen kommen durchaus mehrere Gruppen dran.",
+        },
+        {
+          en: "Under certain circumstances, one example isn't enough.",
+          de: "Unter Umständen reicht ein Beispiel nicht.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 24,
+    pos: "구",
+    de: {
+      headword: "davon ausgehen, dass",
+      meaning: "~라고 전제하다 / 가정하다",
+      synonyms: ["annehmen, dass", "voraussetzen, dass"],
+      examples: [
+        {
+          de: "Wir gehen jetzt davon aus, dass auf der Festplatte NTFS liegt.",
+          ko: "이제 디스크에 NTFS가 있다고 가정한다.",
+        },
+        {
+          de: "Wir gehen davon aus, dass der Kernel den Zugriff prüft.",
+          ko: "커널이 접근을 검사한다고 전제한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "assume that / proceed on the assumption that",
+      meaning: ["davon ausgehen, dass"],
+      synonyms: ["assume", "take as given"],
+      examples: [
+        {
+          en: "We'll now assume that NTFS is on the hard disk.",
+          de: "Wir gehen jetzt davon aus, dass auf der Festplatte NTFS liegt.",
+        },
+        {
+          en: "We assume that the kernel checks the access.",
+          de: "Wir gehen davon aus, dass der Kernel den Zugriff prüft.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 25,
+    pos: "동",
+    de: {
+      headword: "gestalten / sich gestalten als",
+      meaning: "(시간을·연습을) 구성·운용하다 / ~로 나타난다",
+      synonyms: ["organisieren", "sich erweisen als"],
+      examples: [
+        {
+          de: "Das gestaltet sich als kleine Herausforderung.",
+          ko: "그게 작은 난관으로 나타난다.",
+        },
+        {
+          de: "Ich werde die Zeit ein bisschen locker gestalten.",
+          ko: "시간을 좀 느슨하게 운용하겠다.",
+        },
+        {
+          de: "Wir gestalten die Übung praxisnah.",
+          ko: "연습을 실무에 가깝게 구성한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "shape / turn out as",
+      meaning: ["gestalten", "sich gestalten als"],
+      synonyms: ["organize", "prove to be"],
+      examples: [
+        {
+          en: "That turns out to be a small challenge.",
+          de: "Das gestaltet sich als kleine Herausforderung.",
+        },
+        {
+          en: "I'll keep the timing a bit loose.",
+          de: "Ich werde die Zeit ein bisschen locker gestalten.",
+        },
+        {
+          en: "We'll design the exercise to be practical.",
+          de: "Wir gestalten die Übung praxisnah.",
+        },
+      ],
+    },
+  }),
+  // —— §3 전공 명사 ——
+  makePair({
+    day: DAY9,
+    slot: 26,
+    pos: "명",
+    de: {
+      headword: "der Kernel",
+      meaning: "커널 — OS 핵심, System Call을 제공",
+      synonyms: ["der Betriebssystemkern"],
+      examples: [
+        {
+          de: "System Calls sind Funktionen, die der Kernel bereitstellt und die vom User-Space aufgerufen werden können.",
+          ko: "System Call은 커널이 제공하고 User-Space에서 호출할 수 있는 함수들이다.",
+        },
+        {
+          de: "Die Aufgabe übernimmt der Kernel.",
+          ko: "그 일은 커널이 맡는다.",
+        },
+      ],
+    },
+    en: {
+      headword: "kernel",
+      meaning: ["der Kernel"],
+      synonyms: ["OS kernel"],
+      examples: [
+        {
+          en: "System calls are functions the kernel provides and that can be called from user space.",
+          de: "System Calls sind Funktionen, die der Kernel bereitstellt und die vom User-Space aufgerufen werden können.",
+        },
+        {
+          en: "The kernel takes over the task.",
+          de: "Die Aufgabe übernimmt der Kernel.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 27,
+    pos: "명",
+    de: {
+      headword: "der Controller",
+      meaning: "(디스크) 컨트롤러 — 개별 디스크를 제어하고 레지스터로 조작됨",
+      synonyms: ["der Festplattencontroller"],
+      examples: [
+        {
+          de: "Es gibt in der Regel einen Controller, der weiß, wie er die einzelnen Festplatten ansteuert, und der über Register bedient wird.",
+          ko: "보통 개별 디스크를 어떻게 제어하는지 알고, 레지스터로 조작되는 컨트롤러가 있다.",
+        },
+        {
+          de: "Nichtsdestotrotz muss das Programm mit dem Controller reden.",
+          ko: "그럼에도 프로그램은 컨트롤러와 대화해야 한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "controller (disk)",
+      meaning: ["der Controller"],
+      synonyms: ["disk controller"],
+      examples: [
+        {
+          en: "There's usually a controller that knows how to drive the disks and is operated via registers.",
+          de: "Es gibt in der Regel einen Controller, der weiß, wie er die einzelnen Festplatten ansteuert, und der über Register bedient wird.",
+        },
+        {
+          en: "Nonetheless, the program has to talk to the controller.",
+          de: "Nichtsdestotrotz muss das Programm mit dem Controller reden.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 28,
+    pos: "명",
+    de: {
+      headword: "das Register",
+      meaning: "레지스터 — 컨트롤러 명령을 넣는 제어용 저장 위치",
+      synonyms: ["das Steuerregister"],
+      examples: [
+        {
+          de: "Diese Controller-Befehle steuert man über Register.",
+          ko: "이런 컨트롤러 명령은 레지스터로 제어한다.",
+        },
+        {
+          de: "Manchmal muss man diese Register über CPU-Instruktionen ansteuern.",
+          ko: "때로는 이 레지스터들을 CPU 명령으로 제어해야 한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "register",
+      meaning: ["das Register"],
+      synonyms: ["control register"],
+      examples: [
+        {
+          en: "You control these controller commands via registers.",
+          de: "Diese Controller-Befehle steuert man über Register.",
+        },
+        {
+          en: "Sometimes you have to address these registers via CPU instructions.",
+          de: "Manchmal muss man diese Register über CPU-Instruktionen ansteuern.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 29,
+    pos: "명",
+    de: {
+      headword: "die Schnittstelle",
+      meaning: "인터페이스 — OS 내부에서 드라이버가 제공하는 연결면",
+      synonyms: ["das Interface", "die API"],
+      examples: [
+        {
+          de: "Der Treiber wird über eine interne Schnittstelle im Betriebssystem angesteuert.",
+          ko: "드라이버는 OS 내부 인터페이스를 통해 구동된다.",
+        },
+        {
+          de: "Der Treiber stellt eine interne Schnittstelle bereit.",
+          ko: "드라이버는 내부 인터페이스를 제공한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "interface",
+      meaning: ["die Schnittstelle"],
+      synonyms: ["API", "internal interface"],
+      examples: [
+        {
+          en: "The driver is controlled via an internal interface in the OS.",
+          de: "Der Treiber wird über eine interne Schnittstelle im Betriebssystem angesteuert.",
+        },
+        {
+          en: "The driver provides an internal interface.",
+          de: "Der Treiber stellt eine interne Schnittstelle bereit.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 30,
+    pos: "명",
+    de: {
+      headword: "die Partition",
+      meaning: "파티션 — 디스크를 나누는 구간 (파일시스템 규칙의 일부)",
+      synonyms: ["der Festplattenabschnitt"],
+      examples: [
+        {
+          de: "Das Dateisystem sagt, wo Partitionen anfangen und wo ein Ordner oder eine Datei beginnt.",
+          ko: "파일시스템은 파티션이 어디서 시작하고, 폴더·파일이 어디서 시작하는지 말한다.",
+        },
+      ],
+      derivatives: [
+        { word: "der Block", pos: "명", meaning: "블록 (ASR 오류: Blog → Block)" },
+      ],
+    },
+    en: {
+      headword: "partition",
+      meaning: ["die Partition"],
+      synonyms: ["disk partition"],
+      examples: [
+        {
+          en: "The file system says where partitions start and where a folder or file begins.",
+          de: "Das Dateisystem sagt, wo Partitionen anfangen und wo ein Ordner oder eine Datei beginnt.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 31,
+    pos: "명",
+    de: {
+      headword: "der Block",
+      meaning: "블록 — 디스크 데이터가 조직되는 단위 (전사: Blog → Block)",
+      synonyms: ["der Datenblock"],
+      examples: [
+        {
+          de: "Die Organisation trägt dazu bei und ist an Blöcken organisiert.",
+          ko: "그 구성이 조직에 기여하고, 블록 단위로 짜여 있다.",
+        },
+        {
+          de: "Der Controller versteht Befehle wie: lies mir folgenden Block.",
+          ko: "컨트롤러는 「다음 블록을 읽어 줘」 같은 명령을 이해한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "block",
+      meaning: ["der Block"],
+      synonyms: ["data block"],
+      examples: [
+        {
+          en: "That organization contributes and is arranged in blocks.",
+          de: "Die Organisation trägt dazu bei und ist an Blöcken organisiert.",
+        },
+        {
+          en: "The controller understands commands like: read the following block for me.",
+          de: "Der Controller versteht Befehle wie: lies mir folgenden Block.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 32,
+    pos: "명",
+    de: {
+      headword: "die Abstraktion",
+      meaning: "추상화 — System Call의 핵심 이점 (복잡한 하드웨어를 감춤)",
+      synonyms: ["die Vereinfachung", "die Abstraktionsebene"],
+      examples: [
+        {
+          de: "Wie glücklich sind wir doch, wenn wir eine Funktion bekommen, der wir einfach eine Datei übergeben können — und das Betriebssystem bringt die Bytes an die richtige Stelle.",
+          ko: "파일만 넘기면 되는 함수를 받을 때 얼마나 다행인가 — OS가 바이트를 제자리에 가져다 준다.",
+        },
+        {
+          de: "Nichtsdestotrotz bleibt die Abstraktion nützlich.",
+          ko: "그럼에도 추상화는 유용하다.",
+        },
+      ],
+    },
+    en: {
+      headword: "abstraction",
+      meaning: ["die Abstraktion"],
+      synonyms: ["layer of abstraction"],
+      examples: [
+        {
+          en: "How glad we are when we get a function we can simply pass a file to — and the OS puts the bytes in the right place.",
+          de: "Wie glücklich sind wir doch, wenn wir eine Funktion bekommen, der wir einfach eine Datei übergeben können — und das Betriebssystem bringt die Bytes an die richtige Stelle.",
+        },
+        {
+          en: "Nonetheless, the abstraction remains useful.",
+          de: "Nichtsdestotrotz bleibt die Abstraktion nützlich.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 33,
+    pos: "명",
+    de: {
+      headword: "das Paradigma / Everything is a File",
+      meaning:
+        "패러다임 — Unix: 파일 아닌 것도 파일처럼 다룬다",
+      synonyms: ["das Prinzip", "das Modell"],
+      examples: [
+        {
+          de: "„Everything is a File“ ist ein interessantes Unix-Paradigma: eigentlich ist jede Interaktion so, als wäre sie mit einer Datei — auch wenn es keine Datei ist.",
+          ko: "„Everything is a File“은 흥미로운 Unix 패러다임이다: 파일이 아니어도 모든 상호작용이 파일과 하듯 이뤄진다.",
+        },
+        {
+          de: "Wenn man sich tausendmal das Gleiche implementiert, zahlt das auf „Don't repeat yourself“ ein.",
+          ko: "같은 걸 천 번 구현하면, 그건 „Don't repeat yourself“에 해당한다.",
+        },
+      ],
+      derivatives: [
+        {
+          word: "auf etwas einzahlen",
+          pos: "구",
+          meaning: "(원칙·가치에) 기여하다 / 해당하다",
+        },
+      ],
+    },
+    en: {
+      headword: "paradigm / Everything is a File",
+      meaning: ["das Paradigma", "Everything is a File"],
+      synonyms: ["principle", "model"],
+      examples: [
+        {
+          en: "“Everything is a File” is an interesting Unix paradigm: every interaction is as if with a file — even when it isn't one.",
+          de: "„Everything is a File“ ist ein interessantes Unix-Paradigma: eigentlich ist jede Interaktion so, als wäre sie mit einer Datei — auch wenn es keine Datei ist.",
+        },
+        {
+          en: "If you implement the same thing a thousand times, that feeds into “Don't repeat yourself.”",
+          de: "Wenn man sich tausendmal das Gleiche implementiert, zahlt das auf „Don't repeat yourself“ ein.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 34,
+    pos: "명",
+    de: {
+      headword: "die Implementierungsdetails",
+      meaning: "구현 세부사항 — 조직·블록 등 구체적 구현 이야기",
+      synonyms: ["die Umsetzungsdetails", "technische Details"],
+      examples: [
+        {
+          de: "Jetzt geht's um Implementierungsdetails — wie diese Organisation passiert.",
+          ko: "이제 구현 세부사항이다 — 그 조직이 어떻게 이뤄지는지.",
+        },
+      ],
+    },
+    en: {
+      headword: "implementation details",
+      meaning: ["die Implementierungsdetails"],
+      synonyms: ["technical details"],
+      examples: [
+        {
+          en: "Now it's about implementation details — how this organization happens.",
+          de: "Jetzt geht's um Implementierungsdetails — wie diese Organisation passiert.",
+        },
+      ],
+    },
+  }),
+  // —— §3 전공 동사·구 ——
+  makePair({
+    day: DAY9,
+    slot: 35,
+    pos: "동",
+    de: {
+      headword: "aufrufen",
+      meaning: "호출하다",
+      synonyms: ["callen", "starten"],
+      examples: [
+        {
+          de: "User-Programme rufen System Calls auf.",
+          ko: "사용자 프로그램이 System Call을 호출한다.",
+        },
+        {
+          de: "Der Sinn und Zweck ist, dass nicht jedes Programm alles verändern kann.",
+          ko: "목적·의미는 모든 프로그램이 무엇이든 바꿀 수 없게 하려는 것이다.",
+        },
+      ],
+    },
+    en: {
+      headword: "call / invoke",
+      meaning: ["aufrufen"],
+      synonyms: ["invoke", "call"],
+      examples: [
+        {
+          en: "User programs call system calls.",
+          de: "User-Programme rufen System Calls auf.",
+        },
+        {
+          en: "The point and purpose is that not every program can change everything.",
+          de: "Der Sinn und Zweck ist, dass nicht jedes Programm alles verändern kann.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 36,
+    pos: "동",
+    de: {
+      headword: "übernehmen",
+      meaning: "맡다, 인수하다",
+      synonyms: ["erledigen", "auf sich nehmen"],
+      examples: [
+        {
+          de: "Die Aufgabe übernimmt der Kernel.",
+          ko: "그 일은 커널이 맡는다.",
+        },
+        {
+          de: "Angenommen, es gäbe keinen System Call, mit dem ich in eine Datei schreiben kann, dann wäre das jetzt die Aufgabe ganz allein von diesem Programm.",
+          ko: "파일에 쓰는 System Call이 없다면, 그건 이제 온전히 그 프로그램만의 일이 될 것이다.",
+        },
+      ],
+    },
+    en: {
+      headword: "take over / handle",
+      meaning: ["übernehmen"],
+      synonyms: ["assume", "take on"],
+      examples: [
+        {
+          en: "The kernel takes over the task.",
+          de: "Die Aufgabe übernimmt der Kernel.",
+        },
+        {
+          en: "Assuming there were no system call to write to a file, that would then be entirely this program's job alone.",
+          de: "Angenommen, es gäbe keinen System Call, mit dem ich in eine Datei schreiben kann, dann wäre das jetzt die Aufgabe ganz allein von diesem Programm.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 37,
+    pos: "동/구",
+    de: {
+      headword: "interagieren mit",
+      meaning: "~와 상호작용하다",
+      synonyms: ["umgehen mit", "kommunizieren mit"],
+      examples: [
+        {
+          de: "Das Programm muss mit dem Dateisystem interagieren.",
+          ko: "프로그램은 파일시스템과 상호작용해야 한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "interact with",
+      meaning: ["interagieren mit"],
+      synonyms: ["deal with", "communicate with"],
+      examples: [
+        {
+          en: "The program has to interact with the file system.",
+          de: "Das Programm muss mit dem Dateisystem interagieren.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 38,
+    pos: "동",
+    de: {
+      headword: "festlegen",
+      meaning: "규정하다, 정하다",
+      synonyms: ["bestimmen", "definieren"],
+      examples: [
+        {
+          de: "Das Dateisystem legt die Regeln fest.",
+          ko: "파일시스템이 규칙을 정한다.",
+        },
+        {
+          de: "Ihr werdet wahrscheinlich nicht überrascht sein, dass diese Nullen und Einsen nach gewissen Regeln organisiert sind — und diese Regeln legt das Dateisystem fest.",
+          ko: "0과 1이 어떤 규칙으로 조직된다는 데 아마 놀라지 않을 것이다 — 그 규칙은 파일시스템이 정한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "define / lay down",
+      meaning: ["festlegen"],
+      synonyms: ["set", "determine"],
+      examples: [
+        {
+          en: "The file system lays down the rules.",
+          de: "Das Dateisystem legt die Regeln fest.",
+        },
+        {
+          en: "You probably won't be surprised that these zeros and ones are organized by certain rules — and the file system sets those rules.",
+          de: "Ihr werdet wahrscheinlich nicht überrascht sein, dass diese Nullen und Einsen nach gewissen Regeln organisiert sind — und diese Regeln legt das Dateisystem fest.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 39,
+    pos: "동/구",
+    de: {
+      headword: "navigieren durch",
+      meaning: "~을 통해 탐색하다 / 길을 찾다",
+      synonyms: ["sich bewegen durch", "durchsuchen"],
+      examples: [
+        {
+          de: "Man navigiert durch das Dateisystem über diese Regeln.",
+          ko: "이 규칙들을 통해 파일시스템을 탐색한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "navigate through",
+      meaning: ["navigieren durch"],
+      synonyms: ["move through", "browse"],
+      examples: [
+        {
+          en: "You navigate through the file system via these rules.",
+          de: "Man navigiert durch das Dateisystem über diese Regeln.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 40,
+    pos: "동",
+    de: {
+      headword: "bedienen",
+      meaning: "다루다, 조작하다",
+      synonyms: ["steuern", "handhaben"],
+      examples: [
+        {
+          de: "Der Controller will bedient werden.",
+          ko: "컨트롤러는 조작되길 원한다.",
+        },
+        {
+          de: "Angenommen, es gäbe keinen Treiber, dann müsste jedes Programm den Controller selbst bedienen.",
+          ko: "드라이버가 없다면 모든 프로그램이 컨트롤러를 직접 다뤄야 할 것이다.",
+        },
+      ],
+    },
+    en: {
+      headword: "operate / handle",
+      meaning: ["bedienen"],
+      synonyms: ["control", "handle"],
+      examples: [
+        {
+          en: "The controller wants to be operated.",
+          de: "Der Controller will bedient werden.",
+        },
+        {
+          en: "Assuming there were no driver, every program would have to operate the controller itself.",
+          de: "Angenommen, es gäbe keinen Treiber, dann müsste jedes Programm den Controller selbst bedienen.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 41,
+    pos: "구",
+    de: {
+      headword: "sich verantwortlich fühlen für",
+      meaning: "~를 담당하다 (강의 구어: 컨트롤러가 디스크를 ‘책임’)",
+      synonyms: ["zuständig sein für", "verantwortlich sein für"],
+      examples: [
+        {
+          de: "Ein Controller fühlt sich für die Festplatten verantwortlich.",
+          ko: "컨트롤러는 디스크들을 담당한다. (강의 구어)",
+        },
+      ],
+    },
+    en: {
+      headword: "feel responsible for / be in charge of",
+      meaning: ["sich verantwortlich fühlen für"],
+      synonyms: ["be responsible for"],
+      examples: [
+        {
+          en: "A controller feels responsible for the hard disks.",
+          de: "Ein Controller fühlt sich für die Festplatten verantwortlich.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 42,
+    pos: "동",
+    de: {
+      headword: "abnehmen",
+      meaning: "(일을) 대신 처리해 주다, 덜어 주다",
+      synonyms: ["abnehmen von", "ersparen"],
+      examples: [
+        {
+          de: "Eine Bibliothek nimmt uns viel Arbeit ab.",
+          ko: "라이브러리가 우리 일을 많이 덜어 준다.",
+        },
+        {
+          de: "Im Zweifel müssten wir das Instruktionsset der CPU kennen, wenn wir keine Bibliothek haben, die uns Arbeit abnimmt.",
+          ko: "우리를 대신해 줄 라이브러리가 없으면, 경우에 따라 CPU 명령어 세트까지 알아야 한다.",
+        },
+      ],
+    },
+    en: {
+      headword: "take (work) off someone's hands",
+      meaning: ["abnehmen"],
+      synonyms: ["spare", "relieve of"],
+      examples: [
+        {
+          en: "A library takes a lot of work off our hands.",
+          de: "Eine Bibliothek nimmt uns viel Arbeit ab.",
+        },
+        {
+          en: "In doubt we'd need to know the CPU instruction set if we have no library that takes work off our hands.",
+          de: "Im Zweifel müssten wir das Instruktionsset der CPU kennen, wenn wir keine Bibliothek haben, die uns Arbeit abnimmt.",
+        },
+      ],
+    },
+  }),
+  // —— §4 구어·관용 ——
+  makePair({
+    day: DAY9,
+    slot: 43,
+    pos: "구",
+    de: {
+      headword: "ein alter Hut",
+      meaning: "식상한 얘기, 이미 아는 것 (농담·가벼움)",
+      synonyms: ["nichts Neues", "bekannt"],
+      examples: [
+        {
+          de: "Das ist für euch alles ein alter Hut.",
+          ko: "너희에게는 다 식상한 얘기다.",
+        },
+      ],
+    },
+    en: {
+      headword: "old hat / nothing new",
+      meaning: ["ein alter Hut"],
+      synonyms: ["familiar ground"],
+      examples: [
+        {
+          en: "That's all old hat for you.",
+          de: "Das ist für euch alles ein alter Hut.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 44,
+    pos: "동/구",
+    de: {
+      headword: "stolpern über",
+      meaning: "~에 걸려 넘어지다 (= 같은 문제를 겪다, 공감)",
+      synonyms: ["stoßen auf", "Probleme haben mit"],
+      examples: [
+        {
+          de: "Darüber bin ich auch schon gestolpert.",
+          ko: "나도 거기서 걸려 넘어져 봤다.",
+        },
+        {
+          de: "Ist jemand über das Tastaturproblem schon mal gestolpert?",
+          ko: "키보드 문제에 이미 걸려 본 사람 있나?",
+        },
+      ],
+    },
+    en: {
+      headword: "stumble over / run into",
+      meaning: ["stolpern über"],
+      synonyms: ["hit the same issue"],
+      examples: [
+        {
+          en: "I've stumbled over that before too.",
+          de: "Darüber bin ich auch schon gestolpert.",
+        },
+        {
+          en: "Has anyone stumbled over the keyboard problem before?",
+          de: "Ist jemand über das Tastaturproblem schon mal gestolpert?",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 45,
+    pos: "구",
+    de: {
+      headword: "jemandem auf den Keks gehen",
+      meaning: "누구를 짜증 나게 하다 (구어·경고)",
+      synonyms: ["nerven", "lästig werden"],
+      examples: [
+        {
+          de: "Geht niemandem auf den Keks.",
+          ko: "아무도 짜증 나게 하지 마.",
+        },
+      ],
+    },
+    en: {
+      headword: "get on someone's nerves",
+      meaning: ["jemandem auf den Keks gehen"],
+      synonyms: ["annoy", "bug"],
+      examples: [
+        {
+          en: "Don't get on anyone's nerves.",
+          de: "Geht niemandem auf den Keks.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 46,
+    pos: "형/구",
+    de: {
+      headword: "flott (sein) / Seid flott beim Thema",
+      meaning: "빠르게, 재빠르게 — 주제 빨리빨리 (독촉)",
+      synonyms: ["schnell", "zügig"],
+      examples: [
+        {
+          de: "Seid flott beim Thema.",
+          ko: "주제 빨리빨리.",
+        },
+      ],
+    },
+    en: {
+      headword: "be quick / snappy on the topic",
+      meaning: ["flott", "Seid flott beim Thema"],
+      synonyms: ["be quick"],
+      examples: [
+        {
+          en: "Be quick on the topic.",
+          de: "Seid flott beim Thema.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 47,
+    pos: "구",
+    de: {
+      headword: "Ich habe nur zwei Augen",
+      meaning: "한 번에 다 못 본다 (채팅+화면+교실 · 유머)",
+      synonyms: ["nicht alles gleichzeitig sehen"],
+      examples: [
+        {
+          de: "Ich habe nur zwei Augen.",
+          ko: "눈은 두 개뿐이야. (한 번에 다 못 봄)",
+        },
+        {
+          de: "Wenn ihr wahrgenommen werden wollt, benutzt die Mikrofone — ich habe nur zwei Augen.",
+          ko: "눈에 띄고 싶으면 마이크를 써라 — 난 눈이 두 개뿐이다.",
+        },
+      ],
+    },
+    en: {
+      headword: "I only have two eyes",
+      meaning: ["Ich habe nur zwei Augen"],
+      synonyms: ["I can't watch everything at once"],
+      examples: [
+        {
+          en: "I only have two eyes.",
+          de: "Ich habe nur zwei Augen.",
+        },
+        {
+          en: "If you want to be noticed, use the mics — I only have two eyes.",
+          de: "Wenn ihr wahrgenommen werden wollt, benutzt die Mikrofone — ich habe nur zwei Augen.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 48,
+    pos: "구",
+    de: {
+      headword: "mein Gehirn wird resettet",
+      meaning: "누가 끼어들면 말이 끊긴다 (구어 은유)",
+      synonyms: ["den Faden verlieren", "aus dem Konzept bringen"],
+      examples: [
+        {
+          de: "Warte, mein Gehirn wird resettet.",
+          ko: "잠깐, 머리가 리셋된다. (말 끊김)",
+        },
+        {
+          de: "Sobald jemand anfängt zu reden, wird mein Gehirn resettet und dann verliere ich meinen Satz.",
+          ko: "누가 말하기 시작하면 머리가 리셋되고 문장을 잃어버린다.",
+        },
+      ],
+    },
+    en: {
+      headword: "my brain gets reset",
+      meaning: ["mein Gehirn wird resettet"],
+      synonyms: ["lose my train of thought"],
+      examples: [
+        {
+          en: "Wait, my brain is getting reset.",
+          de: "Warte, mein Gehirn wird resettet.",
+        },
+        {
+          en: "As soon as someone starts talking, my brain gets reset and I lose my sentence.",
+          de: "Sobald jemand anfängt zu reden, wird mein Gehirn resettet und dann verliere ich meinen Satz.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 49,
+    pos: "동/구",
+    de: {
+      headword: "Bytes reinpusten",
+      meaning: "바이트를 그냥 불어넣다 (= 쉽게 쓰다, 비유)",
+      synonyms: ["Bytes schreiben", "Daten schicken"],
+      examples: [
+        {
+          de: "Wir können dann da einfach Bytes reinpusten und das Betriebssystem bringt sie an die richtige Stelle.",
+          ko: "그냥 바이트를 불어넣으면 OS가 제자리에 가져다 준다.",
+        },
+      ],
+    },
+    en: {
+      headword: "blow / dump bytes in",
+      meaning: ["Bytes reinpusten"],
+      synonyms: ["just write bytes"],
+      examples: [
+        {
+          en: "Then we can just dump bytes in and the OS puts them in the right place.",
+          de: "Wir können dann da einfach Bytes reinpusten und das Betriebssystem bringt sie an die richtige Stelle.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 50,
+    pos: "구",
+    de: {
+      headword: "raus sein",
+      meaning: "(발표·일정에서) 빠지다, 제외되다 (구어)",
+      synonyms: ["ausgeschlossen sein", "nicht dran kommen"],
+      examples: [
+        {
+          de: "Die Offline-Gruppe ist heute raus.",
+          ko: "오늘 오프라인 조는 발표 제외.",
+        },
+      ],
+    },
+    en: {
+      headword: "be out / sit this one out",
+      meaning: ["raus sein"],
+      synonyms: ["be excluded"],
+      examples: [
+        {
+          en: "The offline group is out today.",
+          de: "Die Offline-Gruppe ist heute raus.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 51,
+    pos: "구",
+    de: {
+      headword: "Wir kriegen das hin. / hinbekommen",
+      meaning: "우리가 해낼 수 있어 / 해내다 (격려)",
+      synonyms: ["schaffen", "hinbekommen"],
+      examples: [
+        {
+          de: "Wir kriegen das hin.",
+          ko: "우리가 해낼 수 있어.",
+        },
+        {
+          de: "Ich glaube, wir kriegen das hin, uns selber einzusortieren.",
+          ko: "우리끼리 알아서 자리 잡는 거, 해낼 수 있을 거야.",
+        },
+      ],
+    },
+    en: {
+      headword: "we'll manage / get it done",
+      meaning: ["Wir kriegen das hin", "hinbekommen"],
+      synonyms: ["we'll figure it out"],
+      examples: [
+        {
+          en: "We'll manage / We'll get it done.",
+          de: "Wir kriegen das hin.",
+        },
+        {
+          en: "I think we'll manage to sort ourselves out.",
+          de: "Ich glaube, wir kriegen das hin, uns selber einzusortieren.",
+        },
+      ],
+    },
+  }),
+  // —— §5 과제 지시문 동사 묶음 ——
+  makePair({
+    day: DAY9,
+    slot: 52,
+    pos: "동/구",
+    de: {
+      headword: "beobachten / ausführen / sich anschauen",
+      meaning: "관찰하다 / 실행하다 / 살펴보다 (과제 동사)",
+      synonyms: ["untersuchen", "starten", "betrachten"],
+      examples: [
+        {
+          de: "Findet auf einem Linux-System einen Weg, wie ihr System Calls von Programmen, die gerade ausgeführt werden, beobachten könnt.",
+          ko: "Linux에서 실행 중인 프로그램의 System Call을 관찰할 방법을 찾아라.",
+        },
+        {
+          de: "Führt ein Programm aus, schaut euch an, welche System Calls dabei auftreten.",
+          ko: "프로그램을 실행하고, 어떤 System Call이 나오는지 살펴봐라.",
+        },
+      ],
+    },
+    en: {
+      headword: "observe / run / look at",
+      meaning: ["beobachten", "ausführen", "sich anschauen"],
+      synonyms: ["examine", "execute", "inspect"],
+      examples: [
+        {
+          en: "On a Linux system, find a way to observe system calls of programs that are currently running.",
+          de: "Findet auf einem Linux-System einen Weg, wie ihr System Calls von Programmen, die gerade ausgeführt werden, beobachten könnt.",
+        },
+        {
+          en: "Run a program and look at which system calls occur.",
+          de: "Führt ein Programm aus, schaut euch an, welche System Calls dabei auftreten.",
+        },
+      ],
+    },
+  }),
+  makePair({
+    day: DAY9,
+    slot: 53,
+    pos: "동/구",
+    de: {
+      headword: "sich herausuchen / verstehen / sich entscheiden für",
+      meaning: "(하나를) 골라내다 / 이해하다 / ~을 선택하다",
+      synonyms: ["auswählen", "begreifen", "wählen"],
+      examples: [
+        {
+          de: "Sucht euch einen heraus und versucht, ihn zu verstehen.",
+          ko: "하나를 골라서 이해해 봐라.",
+        },
+        {
+          de: "Danach schmeißt in der Gruppe eure Findings zusammen und entscheidet euch für das schönste Beispiel.",
+          ko: "그다음 그룹에서 결과를 합치고 가장 좋은 예를 골라라.",
+        },
+      ],
+    },
+    en: {
+      headword: "pick out / understand / decide on",
+      meaning: [
+        "sich herausuchen",
+        "verstehen",
+        "sich entscheiden für",
+      ],
+      synonyms: ["choose", "grasp", "opt for"],
+      examples: [
+        {
+          en: "Pick one out and try to understand it.",
+          de: "Sucht euch einen heraus und versucht, ihn zu verstehen.",
+        },
+        {
+          en: "Then throw your findings together in the group and decide on the nicest example.",
+          de: "Danach schmeißt in der Gruppe eure Findings zusammen und entscheidet euch für das schönste Beispiel.",
+        },
+      ],
+    },
+  }),
+];
+
+/** 새 날짜 추가: 이 배열에 { day, date, pairs, topic? } 만 push
+ *  BS Deutsch B2 녹취록 Day 10+ 는 scripts/import-deutsch-b2-days.mjs 로 생성
+ */
 const dayVocabDaySources = [
   { day: DAY, date: DATE, pairs: day01Pairs },
   { day: DAY2, date: DATE2, pairs: day02Pairs },
@@ -5067,6 +7012,8 @@ const dayVocabDaySources = [
   { day: DAY6, date: DATE6, pairs: day06Pairs },
   { day: DAY7, date: DATE7, pairs: day07Pairs },
   { day: DAY8, date: DATE8, pairs: day08Pairs },
+  { day: DAY9, date: DATE9, topic: TOPIC9, pairs: day09Pairs },
+  ...deutschB2DaySources,
 ];
 
 /** 날짜순 DAY 목록 (번호 0001… 전역 연속) */
@@ -5080,6 +7027,7 @@ export const dayVocabDay05 = dayVocabDays[4];
 export const dayVocabDay06 = dayVocabDays[5];
 export const dayVocabDay07 = dayVocabDays[6];
 export const dayVocabDay08 = dayVocabDays[7];
+export const dayVocabDay09 = dayVocabDays[8];
 
 /** 하위 호환 · 미리보기용 스냅샷 */
 export const dayVocabSampleDay = dayVocabDay01.forMode("de-ko");

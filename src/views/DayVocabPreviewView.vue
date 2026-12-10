@@ -44,6 +44,36 @@
             연습
           </button>
         </div>
+        <div class="day-shell__filter" role="group" aria-label="목록 필터">
+          <button
+            type="button"
+            class="day-shell__filter-btn"
+            :class="{ 'day-shell__filter-btn--active': listFilter === 'all' }"
+            @click="listFilter = 'all'"
+          >
+            전체
+          </button>
+          <button
+            type="button"
+            class="day-shell__filter-btn"
+            :class="{ 'day-shell__filter-btn--active': listFilter === 'review' }"
+            @click="listFilter = 'review'"
+          >
+            다시 보기
+            <span class="day-shell__filter-count">{{ reviewCountInDay }}</span>
+          </button>
+          <button
+            type="button"
+            class="day-shell__filter-btn day-shell__filter-btn--muted"
+            :class="{ 'day-shell__filter-btn--active': listFilter === 'hidden' }"
+            @click="listFilter = 'hidden'"
+          >
+            숨김
+            <span class="day-shell__filter-count day-shell__filter-count--muted">{{
+              hiddenCountInDay
+            }}</span>
+          </button>
+        </div>
         <p class="day-shell__pair">{{ currentPairLabel }}</p>
       </header>
 
@@ -52,14 +82,20 @@
           v-if="viewMode === 'study'"
           :day="dayData.day"
           :date="dayData.date"
-          :words="dayData.words"
+          :topic="dayData.topic"
+          :words="displayWords"
+          :total-count="dayData.words.length"
+          :list-filter="listFilter"
           :study-mode="studyMode"
           @check-change="onCheckChange"
+          @review-change="onReviewChange"
+          @hide-change="onHideChange"
         />
         <DayVocabPractice
           v-else
-          :words="dayData.words"
+          :words="displayWords"
           :study-mode="studyMode"
+          :filter-checked-only="listFilter === 'review'"
         />
       </template>
       <p v-else class="day-shell__empty">이 언어에 등록된 DAY가 없습니다.</p>
@@ -81,16 +117,21 @@ import {
 const STORAGE_MODE = "day-vocab-study-mode";
 const STORAGE_DATE = "day-vocab-active-date";
 const STORAGE_VIEW = "day-vocab-view-mode";
-/** { [wordId]: [boolean, boolean] } */
+const STORAGE_FILTER = "day-vocab-list-filter";
+/** { [wordId]: [boolean, boolean] } — 공부 체크 */
 const STORAGE_CHECKS = "day-vocab-checks";
+/** { [wordId]: boolean } — 다시 보고 싶은 단어 */
+const STORAGE_REVIEW = "day-vocab-review";
+/** { [wordId]: boolean } — 숨긴 단어 */
+const STORAGE_HIDDEN = "day-vocab-hidden";
 
 function cloneDay(day) {
   return day ? JSON.parse(JSON.stringify(day)) : null;
 }
 
-function loadChecksMap() {
+function loadJsonObject(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_CHECKS);
+    const raw = localStorage.getItem(key);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" ? parsed : {};
@@ -99,15 +140,33 @@ function loadChecksMap() {
   }
 }
 
-function applySavedChecks(day, checksMap) {
+function applySavedFlags(day, checksMap, reviewMap, hiddenMap) {
   if (!day?.words) return day;
   day.words.forEach((word) => {
     const saved = checksMap[word.id];
     if (Array.isArray(saved) && saved.length >= 2) {
       word.checks = [!!saved[0], !!saved[1]];
     }
+    if (Object.prototype.hasOwnProperty.call(reviewMap, word.id)) {
+      word.review = !!reviewMap[word.id];
+    } else if (typeof word.review !== "boolean") {
+      word.review = false;
+    }
+    if (Object.prototype.hasOwnProperty.call(hiddenMap, word.id)) {
+      word.hidden = !!hiddenMap[word.id];
+    } else if (typeof word.hidden !== "boolean") {
+      word.hidden = false;
+    }
   });
   return day;
+}
+
+function isMarkedForReview(word) {
+  return !!word?.review;
+}
+
+function isHidden(word) {
+  return !!word?.hidden;
 }
 
 export default {
@@ -125,28 +184,63 @@ export default {
       "";
     const savedView = localStorage.getItem(STORAGE_VIEW);
     const viewMode = savedView === "practice" ? "practice" : "study";
+    const savedFilter = localStorage.getItem(STORAGE_FILTER);
+    const listFilter =
+      savedFilter === "review" || savedFilter === "checked"
+        ? "review"
+        : savedFilter === "hidden"
+          ? "hidden"
+          : "all";
 
     return {
       studyModes: STUDY_MODES,
       studyMode,
       activeDate,
       viewMode,
+      listFilter,
       /** mode → date → mutable day clone */
       dayCache: {},
-      checksMap: loadChecksMap(),
+      checksMap: loadJsonObject(STORAGE_CHECKS),
+      reviewMap: loadJsonObject(STORAGE_REVIEW),
+      hiddenMap: loadJsonObject(STORAGE_HIDDEN),
     };
   },
   computed: {
     navDays() {
-      return listDaysForMode(this.studyMode).map((d) => ({
-        day: d.day,
-        date: d.date,
-        words: this.getCachedDay(d.date)?.words || d.words,
-      }));
+      return listDaysForMode(this.studyMode).map((d) => {
+        const words = this.getCachedDay(d.date)?.words || d.words;
+        return {
+          day: d.day,
+          date: d.date,
+          topic: d.topic || "",
+          words,
+          reviewCount: (words || []).filter(
+            (w) => isMarkedForReview(w) && !isHidden(w)
+          ).length,
+        };
+      });
     },
     dayData() {
       if (!this.activeDate) return null;
       return this.getCachedDay(this.activeDate);
+    },
+    reviewCountInDay() {
+      return (this.dayData?.words || []).filter(
+        (w) => isMarkedForReview(w) && !isHidden(w)
+      ).length;
+    },
+    hiddenCountInDay() {
+      return (this.dayData?.words || []).filter(isHidden).length;
+    },
+    displayWords() {
+      const words = this.dayData?.words || [];
+      if (this.listFilter === "review") {
+        return words.filter((w) => isMarkedForReview(w) && !isHidden(w));
+      }
+      if (this.listFilter === "hidden") {
+        return words.filter(isHidden);
+      }
+      return words.filter((w) => !isHidden(w));
     },
     currentPairLabel() {
       return getStudyMode(this.studyMode).pairLabel;
@@ -162,6 +256,9 @@ export default {
     viewMode(mode) {
       localStorage.setItem(STORAGE_VIEW, mode);
     },
+    listFilter(mode) {
+      localStorage.setItem(STORAGE_FILTER, mode);
+    },
   },
   methods: {
     cacheKey(mode, date) {
@@ -174,11 +271,30 @@ export default {
         /* quota / private mode */
       }
     },
+    persistReview() {
+      try {
+        localStorage.setItem(STORAGE_REVIEW, JSON.stringify(this.reviewMap));
+      } catch {
+        /* quota / private mode */
+      }
+    },
+    persistHidden() {
+      try {
+        localStorage.setItem(STORAGE_HIDDEN, JSON.stringify(this.hiddenMap));
+      } catch {
+        /* quota / private mode */
+      }
+    },
     getCachedDay(date) {
       const key = this.cacheKey(this.studyMode, date);
       if (!this.dayCache[key]) {
         const raw = findDayByDate(this.studyMode, date);
-        const cloned = applySavedChecks(cloneDay(raw), this.checksMap);
+        const cloned = applySavedFlags(
+          cloneDay(raw),
+          this.checksMap,
+          this.reviewMap,
+          this.hiddenMap
+        );
         this.$set(this.dayCache, key, cloned);
       }
       return this.dayCache[key];
@@ -204,6 +320,32 @@ export default {
       next[checkIndex] = checked;
       this.$set(this.checksMap, wordId, next);
       this.persistChecks();
+    },
+    onReviewChange({ wordId, reviewed }) {
+      const day = this.dayData;
+      if (!day) return;
+      const word = day.words.find((w) => w.id === wordId);
+      if (!word) return;
+      this.$set(word, "review", !!reviewed);
+      if (reviewed) {
+        this.$set(this.reviewMap, wordId, true);
+      } else {
+        this.$delete(this.reviewMap, wordId);
+      }
+      this.persistReview();
+    },
+    onHideChange({ wordId, hidden }) {
+      const day = this.dayData;
+      if (!day) return;
+      const word = day.words.find((w) => w.id === wordId);
+      if (!word) return;
+      this.$set(word, "hidden", !!hidden);
+      if (hidden) {
+        this.$set(this.hiddenMap, wordId, true);
+      } else {
+        this.$delete(this.hiddenMap, wordId);
+      }
+      this.persistHidden();
     },
   },
 };
@@ -291,6 +433,60 @@ export default {
   border-color: var(--c-blue-mid);
   background: var(--c-blue-light);
   color: var(--c-blue);
+}
+
+.day-shell__filter {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: var(--c-border-subtle);
+  border-radius: var(--c-radius-pill);
+  border: 1px solid var(--c-border);
+}
+
+.day-shell__filter-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--c-text-secondary);
+  border-radius: var(--c-radius-pill);
+  cursor: pointer;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.day-shell__filter-btn--active {
+  background: var(--c-surface);
+  color: #b84858;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.day-shell__filter-btn--muted.day-shell__filter-btn--active {
+  color: #5a554e;
+}
+
+.day-shell__filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  padding: 0 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #fff;
+  background: #d45a6a;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.day-shell__filter-count--muted {
+  background: #6b6560;
 }
 
 .day-shell__pair {

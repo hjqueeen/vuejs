@@ -1,12 +1,19 @@
 <template>
-  <article class="day-entry">
+  <article
+    class="day-entry"
+    :class="{
+      'day-entry--review': isMarkedForReview,
+      'day-entry--hidden': isHidden,
+    }"
+  >
     <div class="day-entry__left">
       <div class="day-entry__id-row">
         <span class="day-entry__index">{{ word.index }}</span>
         <div
           class="day-entry__checks"
           role="group"
-          :aria-label="`${word.headword} 암기 체크`"
+          :aria-label="`${word.headword} 공부 체크`"
+          title="공부했을 때 체크"
         >
           <label
             v-for="(checked, i) in checks"
@@ -16,10 +23,37 @@
             <input
               type="checkbox"
               :checked="checked"
+              :aria-label="`공부 ${i + 1}회`"
               @change="onCheck(i, $event.target.checked)"
             />
           </label>
         </div>
+        <label
+          class="day-entry__review"
+          :class="{ 'day-entry__review--on': isMarkedForReview }"
+          :title="isMarkedForReview ? '복습 목록에서 빼기' : '다시 보고 싶은 단어로 표시'"
+        >
+          <input
+            type="checkbox"
+            :checked="isMarkedForReview"
+            :aria-label="`${word.headword} 다시 보기`"
+            @change="onReview($event.target.checked)"
+          />
+          <span class="day-entry__review-text">다시</span>
+        </label>
+        <label
+          class="day-entry__hide"
+          :class="{ 'day-entry__hide--on': isHidden }"
+          :title="isHidden ? '다시 목록에 보이기' : '공부한 문장 숨기기'"
+        >
+          <input
+            type="checkbox"
+            :checked="isHidden"
+            :aria-label="`${word.headword} 숨기기`"
+            @change="onHide($event.target.checked)"
+          />
+          <span class="day-entry__hide-text">{{ isHidden ? "숨김" : "숨기기" }}</span>
+        </label>
       </div>
       <h2 class="day-entry__headword">{{ word.headword }}</h2>
     </div>
@@ -117,6 +151,12 @@ export default {
         ? this.word.checks
         : [false, false];
     },
+    isMarkedForReview() {
+      return !!this.word.review;
+    },
+    isHidden() {
+      return !!this.word.hidden;
+    },
     meanings() {
       return Array.isArray(this.word.meanings) ? this.word.meanings : [];
     },
@@ -190,6 +230,18 @@ export default {
         checked,
       });
     },
+    onReview(checked) {
+      this.$emit("review-change", {
+        wordId: this.word.id,
+        reviewed: checked,
+      });
+    },
+    onHide(checked) {
+      this.$emit("hide-change", {
+        wordId: this.word.id,
+        hidden: checked,
+      });
+    },
   },
 };
 </script>
@@ -211,6 +263,23 @@ export default {
   border-bottom: 1px dashed var(--vd-dash);
 }
 
+.day-entry--review {
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+  background: rgba(212, 90, 106, 0.07);
+}
+
+.day-entry--hidden {
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+  background: rgba(120, 120, 120, 0.06);
+  opacity: 0.72;
+}
+
 .day-entry:last-child {
   border-bottom: none;
 }
@@ -222,6 +291,7 @@ export default {
 .day-entry__id-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 6px;
 }
@@ -244,6 +314,7 @@ export default {
 
 .day-entry__checks {
   display: inline-flex;
+  align-items: center;
   gap: 2px;
 }
 
@@ -269,6 +340,104 @@ export default {
   background: var(--vd-gold);
   border-color: var(--vd-gold-deep);
   box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+.day-entry__review {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 1px 5px 1px 3px;
+  border: 1px solid #d8c4c7;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+}
+
+.day-entry__review--on {
+  border-color: var(--vd-pink);
+  background: rgba(212, 90, 106, 0.1);
+}
+
+.day-entry__review input {
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.25px solid #c4a8ad;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.day-entry__review input:checked {
+  background: var(--vd-pink);
+  border-color: #b84858;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+.day-entry__review-text {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #9a6a72;
+}
+
+.day-entry__review--on .day-entry__review-text {
+  color: var(--vd-pink);
+}
+
+.day-entry__hide {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 1px 5px 1px 3px;
+  border: 1px solid #c8c4bc;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+}
+
+.day-entry__hide--on {
+  border-color: #7a756c;
+  background: rgba(90, 90, 90, 0.1);
+}
+
+.day-entry__hide input {
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1.25px solid #b0aaa0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.day-entry__hide input:checked {
+  background: #6b6560;
+  border-color: #5a554e;
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+
+.day-entry__hide-text {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #7a756c;
+}
+
+.day-entry__hide--on .day-entry__hide-text {
+  color: #5a554e;
 }
 
 .day-entry__headword {
